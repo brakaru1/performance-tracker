@@ -1186,7 +1186,35 @@ function syStart(){
     S=fresh(); Object.keys(EX).forEach(k=>{if(EX[k].custom) delete EX[k];}); stopRest();
     ob={step:0,mode:"new",goal:null,days:null,exp:null,equip:null}; SY=syFresh(auth.id); save();
   }
+  if(!SY.owner&&hasLocal()){importAsk=true; render(); return;}   // training from before signing in: ask first
   SY.owner=auth.id; sySave(); render(); syncNow(true);
+}
+/* ---------- import: the first sign-in on a phone that already has training ----------
+   "Move my training" uploads everything with its existing ids (the normal sync does it: the first pull
+   merges whatever the account already has, then every local row is new to the account and goes up).
+   "Start fresh" keeps the phone's copy aside in localStorage pt_v05_aside (nothing is deleted) and
+   loads the account instead. */
+var importAsk=false;
+const hasLocal=()=>!!(S.user||S.blocks.length||S.sessions.length);
+function renderImport(){
+  document.body.dataset.view="onboard"; renderTop(true); $("#tabbar").innerHTML="";
+  const n=S.sessions.filter(x=>!x.skipped).length, nb=S.blocks.length, g=S.user&&GOALS[S.user.goal];
+  setApp(`<div class="welcome">
+    <div class="head"><p class="eyebrow">Signed in as ${esc(auth.email||auth.name)}</p><h1>Move your training to your account?</h1>
+      <p class="lede">This phone has training from before you signed in. Move it to your account so it's backed up and shows on your other devices.</p></div>
+    <section class="card"><p class="label">On this phone</p>
+      <p class="ink2">${g?`${esc(g.label)} · ${S.user.days} days a week<br>`:""}${nb} block${nb===1?"":"s"} · ${n} session${n===1?"":"s"} logged</p></section>
+    <button class="btn primary lg block" data-act="impmove">Move my training</button>
+    <button class="btn block" data-act="impfresh">Start fresh instead</button>
+    <p class="fine">Start fresh keeps this phone's training aside and loads your account. If your account already has training, Move keeps both.</p>
+  </div>`);
+}
+function importMove(){importAsk=false; SY.owner=auth.id; sySave(); render(); window.scrollTo(0,0); syncNow(true); toast("Moving your training…");}
+function importFresh(){
+  closeSheet(); try{localStorage.setItem("pt_v05_aside",JSON.stringify(S));}catch(e){}
+  S=fresh(); Object.keys(EX).forEach(k=>{if(EX[k].custom) delete EX[k];}); stopRest();
+  ob={step:0,mode:"new",goal:null,days:null,exp:null,equip:null}; importAsk=false; SY=syFresh(auth.id); sySave(); save();
+  render(); window.scrollTo(0,0); syncNow(true);
 }
 function syncLabel(){
   const n=Object.keys(SY.out).length;
@@ -1216,6 +1244,7 @@ function renderWelcome(){
 
 function render(){
   if(!auth){renderWelcome(); return;}
+  if(importAsk){renderImport(); return;}
   const onb=!S.user||!!ob, b=onb?null:B(), setup=!!(b&&b.setup);
   document.body.dataset.view=onb||setup?"onboard":tab;
   renderTop(onb||setup);
@@ -1968,6 +1997,8 @@ const ACT={
   swap:d=>{const b=EB(), e=b.days[editing.d].ex[editing.e]; if(b.days[editing.d].ex.some((x,i)=>x.key===d.k&&i!==editing.e)){toast("That one's already in this session"); return;} e.key=d.k; planChanged();},
   settings:()=>{settingsSheet(); syncNow(false);},
   signin:()=>signIn(),
+  impmove:()=>importMove(),
+  impfresh:()=>askConfirm("Start fresh?","This phone's training is kept aside, not deleted, and your account's training loads instead.","Start fresh",importFresh),
   signout:()=>askConfirm("Sign out?","Your training stays saved on this phone. Sign in with the same Google account to carry on.","Sign out",signOut),
   equip:d=>{S.user.equip=d.v; resetDraftIfClean(); save(); settingsSheet(); render(); if(draftDirty()) toast("Applies from your next session");},
   replan:()=>{closeSheet(); const u=S.user; ob={step:0,mode:"replan",goal:u.goal,days:u.days,exp:u.exp,equip:u.equip}; render(); window.scrollTo(0,0);},
