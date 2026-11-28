@@ -134,6 +134,11 @@ body[data-view=onboard] .tabbar{display:none}
 .radio .ico{width:14px;height:14px;stroke-width:3}
 .choice.on .radio{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 .choice.sm{min-height:52px;padding:10px 14px}
+.switch{flex:none;position:relative;width:46px;height:28px;border-radius:999px;background:var(--line-2);transition:background .15s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgb(0 0 0/.25);transition:transform .15s}
+[aria-checked=true] .switch{background:var(--ink)}
+[aria-checked=true] .switch::after{transform:translateX(18px)}
+.choice:disabled{opacity:.55}
 .choice.sm b{font-size:15px;font-weight:500}
 .big-seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .big-seg button{min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--shadow);color:var(--ink)}
@@ -1253,6 +1258,7 @@ function render(){
   $("#tabbar").innerHTML=`<div class="tabbar-in">${[["today","Today"],["block","Block"],["progress","Progress"]].map(([k,l])=>
     `<button class="${tab===k?"on":""}" data-act="tab" data-v="${k}" aria-current="${tab===k?"page":"false"}">${ico(k)}<span>${l}</span></button>`).join("")}</div>`;
   ({today:renderToday,block:renderBlock,progress:()=>hist?renderHistory():renderProgress()})[tab]();
+  wakeSync();
 }
 function renderTop(onb){
   $("#top").innerHTML=`<div class="topbar-in"><div class="brand"><span class="brand-mark">BC</span><span class="brand-name">Performance Tracker<small>by Brandon Chan</small></span></div>
@@ -1484,13 +1490,33 @@ function finishSession(skip){
     <button class="btn primary lg block" data-act="close">Done</button>`,"done");
 }
 
+/* ---------- keep the screen on during a session ----------
+   A setting for this phone only (localStorage pt_prefs, not synced), on by default.
+   "During a session" = a set has been ticked today or a rest timer is running; released on Finish/Skip.
+   Uses the Screen Wake Lock API; the phone drops the lock when the app is hidden, so it's asked for again on return. */
+const PREF_KEY="pt_prefs";
+let prefs=(()=>{try{return JSON.parse(localStorage.getItem(PREF_KEY))||{};}catch(e){return {};}})();
+if(prefs.screenOn===undefined) prefs.screenOn=true;
+const canWake=!!(navigator.wakeLock&&navigator.wakeLock.request);
+let wakeLock=null, wakeBusy=false;
+async function wakeSync(){
+  if(wakeBusy) return; wakeBusy=true;
+  try{
+    const want=prefs.screenOn&&canWake&&document.visibilityState==="visible"&&!!auth&&!!S.draft&&(draftDirty()||!!rest);
+    if(want&&!wakeLock){ wakeLock=await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release",()=>{wakeLock=null;}); }
+    else if(!want&&wakeLock){ const w=wakeLock; wakeLock=null; await w.release(); }
+  }catch(e){ wakeLock=null; }
+  wakeBusy=false;
+}
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") wakeSync(); });
+
 /* ---------- rest timer ---------- */
 let rest=null, restI=null, actx=null;
 function startRest(sec,name){
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
-  rest={end:Date.now()+sec*1000,total:sec,name}; clearInterval(restI); restI=setInterval(paintRest,250); paintRest();
+  rest={end:Date.now()+sec*1000,total:sec,name}; clearInterval(restI); restI=setInterval(paintRest,250); paintRest(); wakeSync();
 }
-function stopRest(){rest=null; clearInterval(restI); const el=$("#restbar"); el.hidden=true; el.classList.remove("over"); document.body.classList.remove("resting");}
+function stopRest(){rest=null; clearInterval(restI); const el=$("#restbar"); el.hidden=true; el.classList.remove("over"); document.body.classList.remove("resting"); wakeSync();}
 function adjRest(s){if(!rest) return; rest.end+=s*1000; rest.total=Math.max(rest.total+s,1); if(rest.end<=Date.now()) rest.end=Date.now()+1000; paintRest();}
 function beep(){try{if(!actx) return; [0,.25].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain(); o.frequency.value=880; o.connect(g); g.connect(actx.destination); g.gain.setValueAtTime(.18,actx.currentTime+t); g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+t+.18); o.start(actx.currentTime+t); o.stop(actx.currentTime+t+.2);});}catch(e){} try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}}
 function paintRest(){
@@ -1913,6 +1939,8 @@ function settingsSheet(){
     <div class="sec"><p class="label">Your plan</p><p class="ink2">${esc(GOALS[u.goal].label)} · ${u.days} days a week · ${esc(EXP[u.exp].label)}</p>
       <button class="btn block" data-act="replan">Change goal, days or experience</button><p class="small muted">This starts a new block. Your history stays.</p></div>
     <div class="sec"><p class="label">Where you train</p>${Object.entries(EQUIP).map(([k,x])=>`<button class="choice sm${u.equip===k?" on":""}" data-act="equip" data-v="${k}" aria-pressed="${u.equip===k}"><span class="grow"><b>${esc(x.label)}</b></span><span class="radio">${ico("check")}</span></button>`).join("")}</div>
+    <div class="sec"><p class="label">Settings</p>
+      <button class="choice sm" data-act="prefscreen" role="switch" aria-checked="${canWake&&prefs.screenOn}" ${canWake?"":"disabled"}><span class="grow"><b>Keep screen on during sessions</b><small>${canWake?"Your phone won't lock while you train, so the rest timer stays in view. Uses a little more battery.":"This phone or browser can't do this yet."}</small></span><span class="switch"></span></button></div>
     ${IS_LOCAL?`<div class="sec"><p class="label">Try it out (preview only)</p><button class="btn block" data-act="demo">Load demo data</button><p class="small muted">Fills in 3 weeks of made-up sessions so you can see Progress working.</p></div>`:""}
     <div class="sec"><p class="label">Account</p>${auth?`<p class="ink2">Signed in as ${esc(auth.email||auth.name||"you")}</p><p class="sync-st" id="syncSt" role="status">${syncHTML()}</p>`:""}
       <button class="btn block" data-act="signout">Sign out</button></div>
@@ -1997,6 +2025,7 @@ const ACT={
   swap:d=>{const b=EB(), e=b.days[editing.d].ex[editing.e]; if(b.days[editing.d].ex.some((x,i)=>x.key===d.k&&i!==editing.e)){toast("That one's already in this session"); return;} e.key=d.k; planChanged();},
   settings:()=>{settingsSheet(); syncNow(false);},
   signin:()=>signIn(),
+  prefscreen:()=>{prefs.screenOn=!prefs.screenOn; try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));}catch(e){} const b=$("[data-act=prefscreen]"); if(b) b.setAttribute("aria-checked",prefs.screenOn); wakeSync();},
   impmove:()=>importMove(),
   impfresh:()=>askConfirm("Start fresh?","This phone's training is kept aside, not deleted, and your account's training loads instead.","Start fresh",importFresh),
   signout:()=>askConfirm("Sign out?","Your training stays saved on this phone. Sign in with the same Google account to carry on.","Sign out",signOut),
