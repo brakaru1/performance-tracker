@@ -17,6 +17,7 @@ The app sits between a tracker (records, never advises) and an AI coach (decides
 - `vercel.json`: no-cache header for sw.js. `.gitignore` keeps the old reference files off GitHub/the website.
 
 ## Hosting
+Live: https://performance-tracker-pearl-six.vercel.app/ · Repo: https://github.com/brakaru1/performance-tracker (branch `main`).
 GitHub repo → Vercel (free, static, no build step, root folder). Every push to `main` goes live in ~1 minute. The old claude.ai artifact link is retired (Google sign-in can't run inside it).
 
 ## Product decisions (v0.5, locked)
