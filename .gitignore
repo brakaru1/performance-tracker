@@ -3,3 +3,5 @@ v04-reference.html
 index-original.html
 # Personal Claude settings
 .claude/settings.local.json
+# Test-only helper
+.claude/mock-sb.js

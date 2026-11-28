@@ -23,7 +23,8 @@ GitHub repo → Vercel (free, static, no build step, root folder). Every push to
 
 ## Product decisions (v0.5, locked)
 - **Three tabs only:** Today, Block, Progress. Settings (name, goal/days/experience → new block, equipment, account + Sign out, demo data on localhost only, reset) sit behind the profile icon.
-- **Account (Google sign-in, Supabase Auth):** signed-out users only see a welcome screen (vision line, 3 ticks, "Continue with Google", "By continuing you agree to the privacy notice"). PKCE redirect back to the same page. The signed-in user is kept in localStorage `pt_auth` = {id,email,name} so the app opens offline; it's cleared only by Sign out or a Supabase SIGNED_OUT event, never by being offline. On sign-in: Google first name pre-fills `S.user.name` (if empty), and `profiles.privacy_consent_at` is set if empty. Sign out keeps the training on the phone. "Load demo data" shows only on localhost (so it never goes into real accounts).
+- **Account (Google sign-in, Supabase Auth):** signed-out users only see a welcome screen (vision line, 3 ticks, "Continue with Google", "By continuing you agree to the privacy notice"). PKCE redirect back to the same page. The signed-in user is kept in localStorage `pt_auth` = {id,email,name} so the app opens offline; it's cleared only by Sign out or a Supabase SIGNED_OUT event, never by being offline. On sign-in: Google first name pre-fills `S.user.name` (if empty), and `profiles.privacy_consent_at` is set if empty. Sign out sends anything waiting, then keeps the training on the phone. "Load demo data" shows only on localhost (so it never goes into real accounts).
+- **Sync (offline-first):** the phone (`pt_v05`) is the working copy. `save()` → `syDirty()` → `syDiff()` (500 ms later) compares every row with `SY.snap` (a hash per row of what the account holds) and queues changes in the outbox `SY.out`; rows gone from the phone become deletes (`deleted_at` set, never removed). `syncNow()`: send outbox (upsert by id, in order blocks → sessions → sets → custom → profile), then pull rows with `updated_at` > `SY.cursor[table]`, merge (`applyRow`/`applyProfile`: a queued local change newer than the server row wins, else server wins), then send again. Runs on open, sign-in, back online, app shown/hidden, opening the profile sheet, and 1 s after changes. Nothing is sent before the first pull (a new phone can't overwrite the account). Rows the server rejects (4xx) go to `SY.failed` so they can't block the rest; network/5xx/401 = retry later. Stays on the phone only: `S.draft` (uploaded on Finish) and a block still on its overview (`b.setup`; the block it replaces is sent as still active until "Start week 1"). Different Google account on the same phone → phone data cleared (`syStart()`, `SY.owner`). Reset while signed in clears the account too (soft delete + empty profile). After a pull: one active block kept (latest start), orphan draft dropped, onboarding skipped if the account already has a plan. Status in the profile sheet: "Synced" / "Saving…" / "Offline, will sync" (+ "N changes couldn't be saved").
 - **Onboarding:** 4 steps (goal, days per week 1–7, experience, equipment), auto-advancing, then straight into Today.
 - **Goals:** strength, hypertrophy ("Build muscle"), athletic performance, general fitness, fat loss.
 - **Equipment:** one choice: commercial gym, dumbbells + bench, bands, bodyweight. Home versions come from `EX[key].alt`.
@@ -69,7 +70,9 @@ sessions { id, blockId, userId, dayId, dayName, week, phase, date, startedAt, fi
 sets     { id, sessionId, exKey, exName, main, power, lo, hi, idx, w, r }
 draft    the session in progress (prefilled targets + what's been ticked). Becomes a session + sets on Finish.
 ```
-Each list maps to a future Supabase table (users, blocks, sessions, sets). `blocks.days` could become its own table (block_days / block_exercises) when moving to Supabase.
+Sync bookkeeping: localStorage `pt_sync` = {owner, pulled, cursor:{table:updated_at}, snap:{table:{id:hash}}, out:{"table|id":{t,id,row|del,at}}, failed[], err}. Signed-in user: `pt_auth`.
+
+**Supabase mapping (`TO_ROW` / `FROM_ROW` in index.html):** blocks → `training_blocks` (exp→experience, startDate→start_date, endDate→end_date, trainDays→train_days, pins, days jsonb). sessions → `training_sessions` (blockId→block_id, dayId→day_id, dayName→day_name, date→session_date, startedAt/finishedAt ms → ISO started_at/finished_at). sets → `training_sets` (sessionId→session_id, exKey→ex_key, exName→ex_name, main→is_main, power→is_power, lo/hi→rep_low/rep_high, idx→set_index, w→weight_kg, r→reps; is_warmup always false). custom → `custom_exercises` (key→id, n→name, g→movement_group). S.user → `profiles` (name, goal, days→days_per_week, exp→experience, equip→equipment) and `profiles.extras` = {saved, nextPlan, since}. user_id and updated_at are set by the database. Supabase project "S&C Client Dashboard" (shared with the coaching portal; region ap-southeast-1). Don't change tables or security rules from here: Brandon handles those.
 
 ## Code map (inside index.html `<script>`)
 - `EX`: ~43 curated exercises with movement group `g`, `video` (demo link, empty for now), `lower`, `bw` (bodyweight), `power`, home `alt` names. `GROUPS` lists the movement groups.
@@ -90,6 +93,7 @@ Each list maps to a future Supabase table (users, blocks, sessions, sets). `bloc
 - `tick()`, `finishSession()`: logging. `startRest()`/`paintRest()`: rest timer (beep + vibrate at 0).
 - `renderHistory()`, `renderHistSession()`, `histSave()`, `histDeleteSession()`, `afterHistChange()`: past sessions.
 - `SB_URL`, `SB_KEY`, `auth`, `initAuth()`, `onSignedIn()`, `signIn()`, `signOut()`, `renderWelcome()`, `IS_LOCAL`: account.
+- `SY`, `syDiff()`, `syFlush()`, `syPull()`, `applyRow()`, `applyProfile()`, `syncNow()`, `syStart()`, `localRows()`, `TO_ROW`/`FROM_ROW`, `syncLabel()`/`paintSync()`: sync. `.claude/mock-sb.js` (not on GitHub) is an in-memory Supabase stand-in for testing sync in the preview.
 - `openSheet()`, `tipSheet()`, `whySheet()`, `settingsSheet()`, `askConfirm()`: bottom sheets.
 - `loadDemo()`: 3 weeks of fake sessions in the current block. `nextBlock()`: copy the plan into a new block.
 - `ACT`: all click actions, wired through `data-act` attributes.
@@ -111,7 +115,7 @@ Each list maps to a future Supabase table (users, blocks, sessions, sets). `bloc
 - Add/remove a set during a session
 - Session length setting
 - Malay / Chinese language toggle
-- Supabase sync (next), coach view. (Google sign-in, home-screen install and offline opening are built.)
+- Coach view. (Google sign-in, sync, home-screen install and offline opening are built.)
 
 ## Open questions for Brandon
 1. Who are the first 10 users?
