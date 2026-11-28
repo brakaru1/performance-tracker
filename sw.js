@@ -3,8 +3,9 @@
    - Fonts, icons and library files: use the saved copy, refresh it in the background.
    - Anything else (e.g. the database) is never cached here. The app handles its own offline saving.
    Bump VERSION when you change this file. */
-const VERSION = "pt-v1";
-const CORE = ["/", "/index.html", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png"];
+const VERSION = "pt-v2";
+const CORE = ["/", "/index.html", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/privacy.html",
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"];
 const RUNTIME_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com", "cdn.jsdelivr.net"];
 
 self.addEventListener("install", e => {

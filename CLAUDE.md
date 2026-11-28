@@ -8,7 +8,8 @@ A free, phone-first lift tracker for beginner-to-intermediate gym-goers in Malay
 The app sits between a tracker (records, never advises) and an AI coach (decides, but it's a black box). This app decides AND explains in one plain sentence, so users stay in control and learn as they go. Training blocks are the structure underneath, taught through the training itself, not through lessons.
 
 ## Files
-- `index.html`: the whole app. One self-contained file (HTML, CSS, vanilla JS), no build step. Open it in a browser.
+- `index.html`: the whole app. One self-contained file (HTML, CSS, vanilla JS), no build step. Open it in a browser. Only outside dependency: `@supabase/supabase-js@2.119.2` (UMD from cdn.jsdelivr.net, pinned; sw.js caches it).
+- `privacy.html`: privacy notice (PDPA 2010). DRAFT written by Claude: Brandon must fill `[CONTACT EMAIL]` and review it (ideally with a lawyer) before real users. Needs a Bahasa Malaysia version later.
 - `v04-reference.html`: the old, cluttered v04. Reference only; don't edit. Reuse parts from it when features come back.
 - `index-original.html`: an even older version. Ignore.
 - `.claude/launch.json`: local preview server (`python -m http.server 5178`). Needed because browsers block localStorage on `file://` previews in some tools.
@@ -21,7 +22,8 @@ Live: https://performance-tracker-pearl-six.vercel.app/ · Repo: https://github.
 GitHub repo → Vercel (free, static, no build step, root folder). Every push to `main` goes live in ~1 minute. The old claude.ai artifact link is retired (Google sign-in can't run inside it).
 
 ## Product decisions (v0.5, locked)
-- **Three tabs only:** Today, Block, Progress. Settings (name, goal/days/experience → new block, equipment, demo data, reset) sit behind the profile icon.
+- **Three tabs only:** Today, Block, Progress. Settings (name, goal/days/experience → new block, equipment, account + Sign out, demo data on localhost only, reset) sit behind the profile icon.
+- **Account (Google sign-in, Supabase Auth):** signed-out users only see a welcome screen (vision line, 3 ticks, "Continue with Google", "By continuing you agree to the privacy notice"). PKCE redirect back to the same page. The signed-in user is kept in localStorage `pt_auth` = {id,email,name} so the app opens offline; it's cleared only by Sign out or a Supabase SIGNED_OUT event, never by being offline. On sign-in: Google first name pre-fills `S.user.name` (if empty), and `profiles.privacy_consent_at` is set if empty. Sign out keeps the training on the phone. "Load demo data" shows only on localhost (so it never goes into real accounts).
 - **Onboarding:** 4 steps (goal, days per week 1–7, experience, equipment), auto-advancing, then straight into Today.
 - **Goals:** strength, hypertrophy ("Build muscle"), athletic performance, general fitness, fat loss.
 - **Equipment:** one choice: commercial gym, dumbbells + bench, bands, bodyweight. Home versions come from `EX[key].alt`.
@@ -87,6 +89,7 @@ Each list maps to a future Supabase table (users, blocks, sessions, sets). `bloc
 - `warmupFor()`, `warmHTML()`: warm-up sets.
 - `tick()`, `finishSession()`: logging. `startRest()`/`paintRest()`: rest timer (beep + vibrate at 0).
 - `renderHistory()`, `renderHistSession()`, `histSave()`, `histDeleteSession()`, `afterHistChange()`: past sessions.
+- `SB_URL`, `SB_KEY`, `auth`, `initAuth()`, `onSignedIn()`, `signIn()`, `signOut()`, `renderWelcome()`, `IS_LOCAL`: account.
 - `openSheet()`, `tipSheet()`, `whySheet()`, `settingsSheet()`, `askConfirm()`: bottom sheets.
 - `loadDemo()`: 3 weeks of fake sessions in the current block. `nextBlock()`: copy the plan into a new block.
 - `ACT`: all click actions, wired through `data-act` attributes.
@@ -108,7 +111,7 @@ Each list maps to a future Supabase table (users, blocks, sessions, sets). `bloc
 - Add/remove a set during a session
 - Session length setting
 - Malay / Chinese language toggle
-- Supabase sync + Google sign-in (same account as Brandon's S&C client testing portal), PWA with offline set saving, coach view
+- Supabase sync (next), coach view. (Google sign-in, home-screen install and offline opening are built.)
 
 ## Open questions for Brandon
 1. Who are the first 10 users?
