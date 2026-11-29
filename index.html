@@ -844,8 +844,8 @@ const EB=()=>editTgt==="next"?(nextEdit&&npBlock(nextEdit)):B();
 function calendarHTML(b){
   const pl=plan(b), t=today(), nx=nextBlockPlan(b,pl);
   const start=mondayOf(pl.first), last=nx?nx.last:pl.last, end=addDays(last,6-wdOf(last));
-  let rows="", d=start;
-  while(d<=end){
+  let rows="", d=start, guard=0;
+  while(d<=end&&guard++<160){   // at most ~3 years of weeks: a bad date can never freeze the page
     if(nx&&d===nx.start) rows+=`<div class="cal-sep"><span><b>Next: ${esc(GOALS[nx.np.goal].label)}</b> · ${nx.np.weeks} weeks · ${nx.n} days a week</span><button class="btn sm" data-act="plannext">Edit</button></div>`;
     let cells="";
     for(let i=0;i<7;i++,d=addDays(d,1)){
@@ -1374,7 +1374,14 @@ function renderWelcome(){
   </div>`);
 }
 
-function render(){barFinish=false; renderMain(); paintRest(); if(avWant.size) setTimeout(loadAvatars,0);}
+let rTimes=[];
+function render(){
+  // safety: if something keeps redrawing the screen, stop instead of freezing the phone
+  const now=performance.now(); rTimes=rTimes.filter(t=>now-t<1000); rTimes.push(now);
+  if(rTimes.length>60){ toast("Something got stuck. Close and reopen the app."); return; }
+  if(pf&&!pf.edit&&meDone()) pf=null;   // profile finished elsewhere: don't keep showing the form
+  barFinish=false; renderMain(); paintRest(); if(avWant.size) setTimeout(loadAvatars,0);
+}
 function renderMain(){
   if(!auth){renderWelcome(); return;}
   if(importAsk){renderImport(); return;}
@@ -2331,7 +2338,7 @@ function weekStreaks(){
   let best=0, run=0, prev=null;
   Object.keys(wk).sort().forEach(m=>{ if(!full(m)){run=0; prev=m; return;} run=prev&&addDays(prev,7)===m&&full(prev)?run+1:1; best=Math.max(best,run); prev=m; });
   let cur=0, m=mondayOf(today()); if(!full(m)) m=addDays(m,-7);
-  while(full(m)){cur++; m=addDays(m,-7);}
+  while(full(m)&&cur<520){cur++; m=addDays(m,-7);}
   return {best,cur,thisFull:full(mondayOf(today()))};
 }
 // new bests this block: each session where an exercise's top set beat everything before it
