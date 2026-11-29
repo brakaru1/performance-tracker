@@ -68,7 +68,7 @@ button{cursor:pointer}
 .app{max-width:560px;margin:0 auto;padding:20px 16px calc(var(--tabh) + 40px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;animation:page-in .25s var(--ease) both}
 body.resting .app{padding-bottom:calc(var(--tabh) + 100px + env(safe-area-inset-bottom,0px))}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--glass);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-.tabbar-in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+.tabbar-in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
 .tabbar button{height:var(--tabh);border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12.5px;font-weight:500;color:var(--muted)}
 .tabbar button.on{color:var(--ink);font-weight:600}
 .tabbar button.on .ico{stroke-width:2.3}
@@ -370,6 +370,54 @@ details.past summary::-webkit-details-marker{display:none}
 .science{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.45}
 .science b{color:var(--ink-2);font-weight:600}
 .textin{width:100%;min-height:50px;padding:0 14px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--surface);font:500 16px var(--font)}
+.av{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:600;flex:none;overflow:hidden;background:var(--surface-3)}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av.big{box-shadow:0 0 0 5px var(--surface),0 0 0 6px var(--line)}
+.icon-btn .av{width:100%!important;height:100%!important;font-size:15px!important}
+.icon-btn.has-av{padding:0;overflow:hidden}
+textarea.textin{min-height:84px;padding:12px 14px;resize:none;line-height:1.4}
+.uin{position:relative;display:block}.uin>span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font:500 16px var(--mono)}
+.uin .textin{padding-left:32px}
+.uh{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}.uh .ico{width:15px;height:15px;stroke-width:2.6}
+.uh.ok{color:var(--good)}.uh.bad{color:var(--bad)}
+.right{text-align:right;display:block}
+.pf-photo{display:flex;align-items:center;gap:18px}.pf-photo>div{display:flex;flex-direction:column;align-items:flex-start;gap:0}
+.pf-up{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink);padding:10px 0}.pf-up .ico{width:17px;height:17px}
+.choice .box{width:26px;height:26px;border-radius:8px;border:1.5px solid var(--line-2);display:flex;align-items:center;justify-content:center;flex:none;color:transparent}
+.choice .box .ico{width:17px;height:17px;stroke-width:2.8}
+.choice[aria-checked=true] .box{background:var(--ink);border-color:var(--ink);color:var(--btn-ink)}
+.prof-head{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.prof-head h1{margin:8px 0 0;font-size:28px}.prof-head p{margin:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.chips span{background:var(--surface-3);font-size:12.5px;font-weight:500;padding:5px 11px;border-radius:999px}
+.sec-t{font-size:17px;font-weight:600;margin:8px 0 8px}.sec-t.small{font-size:14px;color:var(--muted)}
+.badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.badge{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;display:flex;flex-direction:column;gap:8px}
+.badge b{font:600 26px/1 var(--mono);letter-spacing:-.03em}.badge>span:last-child{font-size:13px;color:var(--muted);line-height:1.3}
+.bi{width:36px;height:36px;border-radius:18px;display:flex;align-items:center;justify-content:center}.bi .ico{width:18px;height:18px}
+.bi.k{background:var(--ink);color:var(--btn-ink)}.bi.g{background:var(--good-bg);color:var(--good)}.bi.o{background:#fde3d6;color:#8a3a14}.bi.b{background:#e3ebf4;color:#1c3348}
+.phead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.phead .btn{flex:none}
+.pcard{gap:12px}
+.prow{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:0;text-align:left;color:var(--ink);font:inherit}
+.prow b{display:block;font-size:16px;font-weight:600}.prow small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.pcount{display:flex;flex-direction:column;align-items:flex-end}.pcount b{font-size:15px}.pcount small{font-size:12px;color:var(--muted)}
+.pdays{display:flex;gap:4px}.pdays>span{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font:500 10.5px var(--mono);color:var(--muted)}
+.pdays>span.now{color:var(--ink);font-weight:700}
+.pdays i,.pkey i{width:30px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;font:600 13px var(--font);font-style:normal;box-sizing:border-box;color:#b5b3ac}
+.pdays i .ico{width:15px;height:15px;stroke-width:2.8}
+.pdays i.ok,.pkey i.ok{background:var(--ink);color:var(--btn-ink)}.pdays i.miss,.pkey i.miss{border:2px solid var(--line-2)}.pdays i.plan,.pkey i.plan{border:2px dashed var(--line-2)}
+.pkey{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.pkey span{display:flex;align-items:center;gap:5px}.pkey i{width:12px;height:12px}
+.streak{display:flex;align-items:center;gap:6px;margin:0}.streak .ico{width:15px;height:15px;color:#c4561f}
+.feed{display:flex;flex-direction:column}
+.post{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.post:last-child{border-bottom:0}
+.post p{margin:0}.post .pbody{margin:4px 0 8px;font-size:15.5px;line-height:1.4}.post .lifts{display:block;font-size:13px;color:var(--ink-2);margin-top:6px;line-height:1.5}
+.hf{height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line-2);background:transparent;font:500 14px var(--font);color:var(--ink)}
+.hf.on{background:var(--ink);color:var(--btn-ink);border-color:var(--ink)}
+.invrow{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px dashed var(--line-2);border-radius:var(--r);padding:4px 6px 4px 14px;font-size:14px;color:var(--ink-2)}
+.nudge{display:flex;align-items:center;gap:12px;background:var(--btn);color:var(--btn-ink);border-radius:var(--r-lg);padding:12px 8px 12px 14px;animation:rise .3s var(--ease)}
+.nudge b{display:block;font-size:15px}.nudge span{font-size:13px;opacity:.75}.nudge .icon-btn{color:inherit}
+.ticks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}.ticks li{display:flex;gap:10px;align-items:flex-start;color:var(--ink-2)}
+.ticks .ico{width:18px;height:18px;color:var(--good);flex:none;margin-top:2px}
+.row2{display:flex;gap:10px}.row2 .grow{flex:1}
 .textin:focus{outline:none;border-color:var(--focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 22%,transparent)}
 .sec{display:flex;flex-direction:column;gap:8px;padding-top:6px}
 </style>
@@ -630,6 +678,11 @@ const ICONS={
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
   spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/>',
   flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  share:'<path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',
+  partners:'<circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5M15.5 14.2c2.6-.3 4.8 1.2 5.5 4.3"/>',
+  camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  flame:'<path d="M12 3c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 0-8z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
 };
 const ico=(n,c="")=>`<svg class="ico ${c}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||""}</svg>`;
 
@@ -1056,7 +1109,7 @@ function initAuth(){
   sb.auth.onAuthStateChange((ev,session)=>{
     if(session&&session.user){
       const u=session.user, m=u.user_metadata||{}, isNew=!auth||auth.id!==u.id;
-      setAuth({id:u.id,email:u.email||"",name:(m.full_name||m.name||"").trim()});
+      setAuth({id:u.id,email:u.email||"",name:(m.full_name||m.name||"").trim(),pic:m.avatar_url||m.picture||null});
       if(isNew) setTimeout(onSignedIn,0);   // outside the callback, as Supabase recommends
     } else if(ev==="SIGNED_OUT"&&auth){setAuth(null); closeSheet(); render();}
   });
@@ -1074,6 +1127,7 @@ async function signIn(){
   if(error) toast("Couldn't open Google sign-in. Try again.");
 }
 async function signOut(){
+  socReset(); inviteDone();
   try{ if(syOn()&&navigator.onLine){syDiff(); await syFlush();} }catch(e){}   // send anything waiting first
   try{ if(sb) await sb.auth.signOut({scope:"local"}); }catch(e){}
   setAuth(null); closeSheet(); render(); window.scrollTo(0,0);
@@ -1120,7 +1174,11 @@ function localRows(){
   // a block still on its overview screen stays on the phone; the block it replaces still counts as active until then
   const holding=new Set(S.blocks.filter(b=>b.setup&&b.prevId).map(b=>b.prevId));
   S.blocks.forEach(b=>{ if(b.setup) return; const r=TO_ROW.training_blocks(b); if(holding.has(b.id)){r.status="active"; r.end_date=null;} out.training_blocks[b.id]=r;});
-  ["training_sessions","training_sets","custom_exercises"].forEach(t=>LIST[t]().forEach(o=>{out[t][idOf(t,o)]=TO_ROW[t](o);}));
+  // sessions only while their block is still here, sets only while their session is (so deleting a block deletes them too)
+  const bIds=new Set(S.blocks.map(b=>b.id));
+  S.sessions.forEach(o=>{ if(bIds.has(o.blockId)) out.training_sessions[o.id]=TO_ROW.training_sessions(o); });
+  S.sets.forEach(o=>{ if(out.training_sessions[o.sessionId]) out.training_sets[o.id]=TO_ROW.training_sets(o); });
+  (S.custom||[]).forEach(o=>{out.custom_exercises[o.key]=TO_ROW.custom_exercises(o);});
   out.profiles={[auth.id]:profileRow()};
   return out;
 }
@@ -1132,7 +1190,8 @@ function syDiff(){
   const L=localRows(), now=Date.now(); let n=0;
   T_ALL.forEach(t=>{const snap=SY.snap[t]||(SY.snap[t]={}), rows=L[t];
     for(const id in rows){const h=hh(rows[id]); if(snap[id]!==h){SY.out[t+"|"+id]={t,id,row:rows[id],at:now}; snap[id]=h; n++;}}
-    if(t!=="profiles") for(const id in snap) if(!(id in rows)){SY.out[t+"|"+id]={t,id,del:true,at:now}; delete snap[id]; n++;}
+    if(t!=="profiles") for(const id in snap) if(!(id in rows)){SY.out[t+"|"+id]={t,id,del:true,at:now}; delete snap[id]; n++;
+      if(t==="training_sessions"){SY.actDel=SY.actDel||[]; SY.actDel.push(id);}}   // its feed posts go too
   });
   if(n){sySave(); paintSync(); clearTimeout(flushT); flushT=setTimeout(()=>syncNow(false),1000);}
 }
@@ -1157,10 +1216,24 @@ async function syFlush(){
     const dels=items.filter(it=>it.t===t&&it.del);
     for(let i=0;i<dels.length;i+=200){
       const part=dels.slice(i,i+200), {error,status}=await sb.from(t).update({deleted_at:new Date().toISOString()}).in("id",part.map(it=>it.id));
-      if(error){if(syTemp(status)) throw {status}; part.forEach(it=>reject(it,error));} else part.forEach(done);
+      if(error){if(syTemp(status)) throw {status}; part.forEach(it=>reject(it,error));} else{ if(t==="training_blocks") await syCascade(part.map(it=>it.id)); part.forEach(done); }
     }
   }
   sySave();
+}
+// a deleted block takes its sessions and their sets with it, also ones only another phone sent
+async function syCascade(blockIds){
+  const at=new Date().toISOString();
+  const {data,error,status}=await sb.from("training_sessions").select("id").in("block_id",blockIds);
+  if(error) throw {status};
+  const sIds=(data||[]).map(r=>r.id);
+  for(let i=0;i<sIds.length;i+=200){
+    const r=await sb.from("training_sets").update({deleted_at:at}).in("session_id",sIds.slice(i,i+200)).is("deleted_at",null);
+    if(r.error) throw {status:r.status};
+  }
+  const r=await sb.from("training_sessions").update({deleted_at:at}).in("block_id",blockIds).is("deleted_at",null);
+  if(r.error) throw {status:r.status};
+  if(sIds.length){SY.actDel=(SY.actDel||[]).concat(sIds); sySave();}   // and their feed posts
 }
 // merge one downloaded row; returns true if the phone's data changed
 function applyRow(t,r){
@@ -1190,6 +1263,7 @@ async function syPull(){
   const first=!SY.pulled, cur={...SY.cursor}, seen=[]; let changed=false;
   const {data:p,error:pe,status:ps}=await sb.from("profiles").select("*").eq("id",auth.id).maybeSingle();
   if(pe) throw {status:ps};
+  if(p) meFrom(p);
   for(const t of T_ROWS){
     for(let from=0;;from+=1000){
       let q=sb.from(t).select("*").order("updated_at").order("id").range(from,from+999);
@@ -1229,7 +1303,8 @@ async function syncNow(pull=true){
     if(SY.pulled){syDiff(); await syFlush();}   // send ours first, so it isn't mistaken for older data
     if(pull||!SY.pulled) await syPull();
     syDiff(); await syFlush();
-    SY.err=null; SY.lastOk=Date.now();
+    await syActFlush();
+    SY.err=null; SY.lastOk=Date.now(); socTick();
   }catch(e){ SY.err=(e&&e.status)||"net"; }
   syncing=false; sySave(); paintSync();
   if(syncAgain){syncAgain=false; clearTimeout(flushT); flushT=setTimeout(()=>syncNow(false),1500);}
@@ -1239,8 +1314,9 @@ function syStart(){
   if(!auth) return;
   if(SY.owner&&SY.owner!==auth.id){   // someone else's training is on this phone: clear it
     S=fresh(); Object.keys(EX).forEach(k=>{if(EX[k].custom) delete EX[k];}); stopRest();
-    ob={step:0,mode:"new",goal:null,days:null,exp:null,equip:null}; SY=syFresh(auth.id); save();
+    ob={step:0,mode:"new",goal:null,days:null,exp:null,equip:null}; SY=syFresh(auth.id); save(); socReset();
   }
+  socOwn();
   if(!SY.owner&&hasLocal()){importAsk=true; render(); return;}   // training from before signing in: ask first
   SY.owner=auth.id; sySave(); render(); syncNow(true);
 }
@@ -1291,29 +1367,33 @@ function renderWelcome(){
     <ul><li>${ico("check")}<span>A plan built from four quick questions</span></li>
       <li>${ico("check")}<span>Weights go up when you're ready, with the reason in one line</span></li>
       <li>${ico("check")}<span>Works at the gym, even without signal</span></li></ul>
+    ${inviteTok?`<div class="note">${ico("partners")}<div><b>You've been invited to train together.</b> Sign in and you'll see the invite.</div></div>`:""}
     <button class="btn primary lg block gbtn" data-act="signin">${GOOGLE_G}Continue with Google</button>
     ${window.supabase?"":`<div class="note">${ico("info")}<div>Connect to the internet to sign in. After that, the app works offline.</div></div>`}
     <p class="fine">By continuing you agree to the <a href="privacy.html">privacy notice</a>.</p>
   </div>`);
 }
 
-function render(){barFinish=false; renderMain(); paintRest();}
+function render(){barFinish=false; renderMain(); paintRest(); if(avWant.size) setTimeout(loadAvatars,0);}
 function renderMain(){
   if(!auth){renderWelcome(); return;}
   if(importAsk){renderImport(); return;}
+  if(wantInvite()){renderInvite(); return;}
   const onb=!S.user||!!ob, b=onb?null:B(), setup=!!(b&&b.setup);
   document.body.dataset.view=onb||setup?"onboard":tab;
   renderTop(onb||setup);
   if(onb){renderOnboard(); $("#tabbar").innerHTML=""; return;}
   if(setup){ if(pickFor!==b.id){pickDays=daysOf(b); pickFor=b.id;} renderOverview(b); $("#tabbar").innerHTML=""; return;}
-  $("#tabbar").innerHTML=`<div class="tabbar-in">${[["today","Today"],["block","Block"],["progress","Progress"]].map(([k,l])=>
-    `<button class="${tab===k?"on":""}" data-act="tab" data-v="${k}" aria-current="${tab===k?"page":"false"}">${ico(k)}<span>${l}</span></button>`).join("")}</div>`;
-  ({today:renderToday,block:renderBlock,progress:()=>hist?renderHistory():renderProgress()})[tab]();
+  if(pf||needProfile()){ if(!pf) pfStart(false); renderMakeProfile(); return;}
+  $("#tabbar").innerHTML=`<div class="tabbar-in">${[["today","Today"],["block","Block"],["progress","Progress"],["partners","Partners"]].map(([k,l])=>
+    `<button class="${tab===k&&!prof?"on":""}" data-act="tab" data-v="${k}" aria-current="${tab===k&&!prof?"page":"false"}">${ico(k)}<span>${l}</span></button>`).join("")}</div>`;
+  if(prof){renderProfile(); return;}
+  ({today:renderToday,block:renderBlock,progress:()=>hist?renderHistory():renderProgress(),partners:renderPartners})[tab]();
   wakeSync();
 }
 function renderTop(onb){
   $("#top").innerHTML=`<div class="topbar-in"><div class="brand"><span class="brand-mark">BC</span><span class="brand-name">Performance Tracker<small>by Brandon Chan</small></span></div>
-    ${onb?"":`<button class="icon-btn" data-act="settings" aria-label="Profile and settings">${ico("user")}</button>`}</div>`;
+    ${onb?"":`<button class="icon-btn${SOC.me&&SOC.me.avatar_path?" has-av":""}" data-act="settings" aria-label="Your profile and settings">${SOC.me&&SOC.me.avatar_path?avatar(SOC.me.avatar_path,(S.user&&S.user.name)||"",44):ico("user")}</button>`}</div>`;
 }
 let noAnim=false;
 function setApp(html){const a=$("#app"); if(noAnim){a.innerHTML=html; return;} a.style.animation="none"; a.offsetHeight; a.style.animation=""; a.innerHTML=html;}
@@ -1424,7 +1504,7 @@ function todayBody(){
   const done=blockSessions(b,true), lastS=done[done.length-1];
   if(lastS&&lastS.date===today()&&!lastS.skipped&&!showNext){
     const d=getDraft();
-    let html=weekHeader(b,p);
+    let html=nudgeHTML()+weekHeader(b,p);
     html+=`<section class="card inverse"><p class="eyebrow muted">${ico("check")} Done for today</p><h2>${esc(lastS.dayName)} is in the book.</h2>
       <p class="muted small">${sessionLine(lastS)}</p></section>
       <section class="card"><p class="eyebrow">Next up${(n=>n?` · ${WD[wdOf(n)]} ${fmtDate(n)}`:"")(plan(b).next)}</p><h3>${esc(d.dayName)}</h3>
@@ -1433,7 +1513,7 @@ function todayBody(){
     setApp(html); return;
   }
   const d=getDraft();
-  let html=weekHeader(b,p,d.dayName,`Session ${p.di+1} of ${p.d} this week · ${d.ex.length} exercises${(n=>n&&n!==today()?` · planned for ${WD[wdOf(n)]}`:"")(plan(b).next)}`);
+  let html=nudgeHTML()+weekHeader(b,p,d.dayName,`Session ${p.di+1} of ${p.d} this week · ${d.ex.length} exercises${(n=>n&&n!==today()?` · planned for ${WD[wdOf(n)]}`:"")(plan(b).next)}`);
   if(!S.sessions.length&&!draftDirty()) html+=`<div class="note">${ico("info")}<div><b>How this works:</b> weights and reps are filled in for you. Lift, change the numbers if you need to, and tap ✓. Next time, the app works out what's next and tells you why.</div></div>`;
   html+=d.ex.map((x,i)=>exOpen(d,i)?exCard(x,i):exMini(x,i)).join("");
   html+=`<button class="link" data-act="skip">Can't train this one? Skip it</button>`;
@@ -1536,11 +1616,88 @@ function winsFor(d){
     const now=x.sets.filter(s=>s.done&&+s.r>0).map(s=>({w:+s.w||0,r:+s.r})); if(!now.length) return;
     const prev=historyFor(x.key,x.name,1)[0]; if(!prev) return;
     const tw=Math.max(...now.map(s=>s.w)), pw=Math.max(...prev.sets.map(s=>s.w||0));
-    if(tw>pw){out.push({name:x.name,txt:`${pw?kg(pw):"BW"} → ${kg(tw)} kg`}); return;}
+    const topR=Math.max(...now.filter(s=>s.w===tw).map(s=>s.r));
+    if(tw>pw){out.push({name:x.name,txt:`${pw?kg(pw):"BW"} → ${kg(tw)} kg`,kind:"w",a:pw?kg(pw):"BW",b:kg(tw),unit:`kg × ${topR}`,
+      from:pw?`${kg(pw)} kg`:"bodyweight",to:`${kg(tw)} kg × ${topR}`}); return;}
     if(tw===pw){const tr=now.filter(s=>s.w===tw).reduce((a,s)=>a+s.r,0), pr=prev.sets.filter(s=>(s.w||0)===pw).reduce((a,s)=>a+s.r,0);
-      if(tr>pr) out.push({name:x.name,txt:`+${tr-pr} rep${tr-pr>1?"s":""}`,sub:`${pr} → ${tr} reps${tw?` at ${kg(tw)} kg`:""}`});}
+      if(tr>pr) out.push({name:x.name,txt:`+${tr-pr} rep${tr-pr>1?"s":""}`,sub:`${pr} → ${tr} reps${tw?` at ${kg(tw)} kg`:""}`,kind:"r",a:String(pr),b:String(tr),
+        unit:`reps${tw?` at ${kg(tw)} kg`:""}`,from:`${pr} reps`,to:`${tr} reps${tw?` at ${kg(tw)} kg`:""}`});}
   });
   return out;
+}
+/* ---------- share cards: a 1080×1920 story image drawn on a canvas ----------
+   After a session with a win (winsFor) or when a block finishes. Shared with the phone's share menu
+   (navigator.share with a file) where it works, otherwise downloaded. Drawn as soon as the sheet opens
+   so the tap on "Share" can open the menu right away (phones only allow it straight after a tap). */
+let shareNow=null;
+const blockNo=b=>S.blocks.filter(x=>!x.setup).sort((a,c)=>a.startDate<c.startDate?-1:1).indexOf(b)+1||1;
+function winCard(b,sess,wins){
+  const w=wins.find(x=>x.kind==="w")||wins[0], o=liftLines(b).find(l=>l.name===w.name);
+  const gain=o&&o.best.w>0&&o.best.w-o.first.w>0?`+${kg(o.best.w-o.first.w)} kg since the start of this block.`:"A personal best this block.";
+  return {kind:"win",phase:sess.phase,top:`BLOCK ${blockNo(b)} · WEEK ${sess.week} OF ${b.weeks}`,eyebrow:`NEW BEST · ${w.name.toUpperCase()}`,
+    a:w.a,b:w.b,unit:w.unit,line:`${gain} ${GOALS[b.goal].label}, ${b.days.length} day${b.days.length>1?"s":""} a week.`,week:sess.week,weeks:b.weeks,
+    more:wins.length>1?`+ ${wins.length-1} more win${wins.length>2?"s":""} today`:""};
+}
+function blockCard(b){
+  const lines=liftLines(b).filter(o=>o.best.w>o.first.w||o.best.r>o.first.r).slice(0,3), n=blockSessions(b,true).filter(s=>!s.skipped).length;
+  return {kind:"block",phase:"Done",top:`BLOCK ${blockNo(b)} · ${b.weeks} WEEKS`,eyebrow:`BLOCK COMPLETE · ${GOALS[b.goal].label.toUpperCase()}`,
+    big:String(n),unit:`session${n===1?"":"s"} done`,list:lines.map(o=>[o.name,o.best.w>0?`${kg(o.first.w)} → ${kg(o.best.w)} kg`:`${o.first.r} → ${o.best.r} reps`]),week:b.weeks,weeks:b.weeks};
+}
+function cardBlob(c){
+  if(c.p) return c.p;
+  c.p=(async()=>{
+    try{await Promise.all(["600 64px Geist","700 64px Geist","400 64px Geist","500 64px 'Geist Mono'","600 64px 'Geist Mono'"].map(f=>document.fonts.load(f)));}catch(e){}
+    const W=1080,H=1920,cv=document.createElement("canvas"); cv.width=W; cv.height=H; const x=cv.getContext("2d");
+    const F=(w,px,mono)=>`${w} ${px}px ${mono?"'Geist Mono', ui-monospace, monospace":"Geist, system-ui, sans-serif"}`;
+    const rr=(X,Y,w,h,r)=>{x.beginPath(); if(x.roundRect) x.roundRect(X,Y,w,h,r); else x.rect(X,Y,w,h);};
+    const fit=(t,max)=>{if(x.measureText(t).width<=max) return t; while(t.length>1&&x.measureText(t+"…").width>max) t=t.slice(0,-1); return t+"…";};
+    x.fillStyle="#f4f3ef"; x.fillRect(0,0,W,H);
+    // top: phase pill + block and week
+    const pc={Build:["#e4f2e2","#0a5d0a"],Push:["#fde3d6","#8a3a14"],Deload:["#e9e7e1","#3a3936"],Done:["#111110","#fcfcfb"]}[c.phase]||["#e9e7e1","#3a3936"];
+    const pl=c.phase==="Done"?"Block done":c.phase+" week";
+    x.font=F(600,30); const pw=x.measureText(pl).width+64; x.fillStyle=pc[0]; rr(96,128,pw,64,32); x.fill();
+    x.fillStyle=pc[1]; x.textBaseline="middle"; x.fillText(pl,128,161);
+    x.font=F(500,30,true); x.fillStyle="#52514e"; x.textAlign="right"; x.fillText(c.top,W-96,161); x.textAlign="left";
+    // middle: the win
+    x.textBaseline="alphabetic"; let y=820;
+    x.font=F(500,32,true); x.fillStyle="#52514e"; x.fillText(fit(c.eyebrow,W-192),96,y-230);
+    if(c.kind==="win"){
+      x.font=F(500,128,true); x.fillStyle="#8a8881"; x.fillText(c.a,96,y); let X=96+x.measureText(c.a).width+40;
+      x.strokeStyle="#111110"; x.lineWidth=9; x.lineCap="round"; x.lineJoin="round"; x.beginPath();
+      x.moveTo(X,y-44); x.lineTo(X+76,y-44); x.moveTo(X+44,y-80); x.lineTo(X+80,y-44); x.lineTo(X+44,y-8); x.stroke();
+      X+=124; x.font=F(600,256,true); x.fillStyle="#111110";
+      if(X+x.measureText(c.b).width>W-96){ y+=250; X=96; }
+      x.fillText(c.b,X,y+30);
+    } else { x.font=F(600,256,true); x.fillStyle="#111110"; x.fillText(c.big,96,y+30); }
+    y+=130; x.font=F(600,64); x.fillStyle="#111110"; x.fillText(fit(c.unit,W-192),96,y);
+    y+=100; x.font=F(400,46); x.fillStyle="#3a3936";
+    const wrap=t=>{const out=[]; let ln=""; t.split(" ").forEach(w=>{const tt=ln?ln+" "+w:w; if(x.measureText(tt).width>840&&ln){out.push(ln); ln=w;} else ln=tt;}); if(ln) out.push(ln); return out;};
+    if(c.line) wrap(c.line).slice(0,3).forEach(l=>{x.fillText(l,96,y); y+=62;});
+    if(c.more){ y+=16; x.font=F(500,34,true); x.fillStyle="#52514e"; x.fillText(c.more,96,y); }
+    if(c.list) c.list.forEach(([n,v])=>{ x.font=F(500,44,true); x.fillStyle="#111110"; const vw=x.measureText(v).width; x.textAlign="right"; x.fillText(v,W-96,y); x.textAlign="left";
+      x.font=F(600,46); x.fillText(fit(n,W-192-vw-40),96,y); y+=84; });
+    // bottom: weeks bar, first name, brand
+    const by=1560, gap=14, n=Math.max(1,c.weeks), segW=(W-192-gap*(n-1))/n;
+    for(let i=0;i<n;i++){ x.fillStyle=c.phase==="Done"||i<c.week-1?"#111110":i===c.week-1?"#eb6834":"#e6e4dd"; rr(96+i*(segW+gap),by,segW,20,10); x.fill(); }
+    x.fillStyle="#111110"; x.fillRect(96,by+76,W-192,3);
+    const nm=(S.user&&S.user.name)||((auth&&auth.name)||"").split(" ")[0]||"";
+    x.font=F(700,60); x.fillText(fit(nm,400),96,by+190);
+    x.font=F(600,30); const tw=Math.max(x.measureText("Performance Tracker").width,(x.font=F(400,30),x.measureText("by Brandon Chan").width)), tx=W-96-tw, bx=tx-24-80;
+    x.fillStyle="#111110"; rr(bx,by+128,80,80,20); x.fill(); x.fillStyle="#fcfcfb"; x.font=F(700,30); x.textAlign="center"; x.fillText("PT",bx+40,by+180); x.textAlign="left";
+    x.fillStyle="#111110"; x.font=F(600,30); x.fillText("Performance Tracker",tx,by+160); x.fillStyle="#52514e"; x.font=F(400,30); x.fillText("by Brandon Chan",tx,by+202);
+    c.blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+    return c.blob;
+  })();
+  return c.p;
+}
+async function shareCard(c){
+  if(!c) return;
+  const blob=c.blob||await cardBlob(c); if(!blob){toast("Couldn't make the image"); return;}
+  const file=new File([blob],`performance-tracker-${today()}.png`,{type:"image/png"});
+  try{ if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:"Performance Tracker"}); return; } }
+  catch(e){ if(e&&e.name==="AbortError") return; }
+  const a=document.createElement("a"), u=URL.createObjectURL(blob); a.href=u; a.download=file.name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),4000); toast("Image saved to your downloads");
 }
 function finishSession(skip){
   const d=S.draft, b=B(); if(!d||!b) return;
@@ -1555,13 +1712,21 @@ function finishSession(skip){
   if(skip){toast("Skipped. On to the next one."); return;}
   const p2=pos(b), fin=p2.finished, first=S.sessions.filter(x=>!x.skipped).length===1;
   const head=fin?"That's the block. Well done.":first?"First session done!":cheer(wins.length>0);
+  shareNow=fin?blockCard(b):wins.length?winCard(b,sess,wins):null;
+  const rows=postable()?postsFor(sess,wins,b,fin):[];
+  postPending=rows.length?{rows,sid:sess.id,on:true}:null;
+  const pn=Object.values(SOC.names||{}).map(x=>x.name).filter(Boolean), who=pn.length===1?pn[0]:pn.length===2?andList(pn):pn.length?`Your ${pn.length} partners`:"Your partners";
+  const shareRow=postPending?`<button class="choice sm" data-act="postsw" role="switch" aria-checked="true"><span class="grow"><b>Share with partners</b><small>${esc(who)} see${pn.length===1?"s":""} this session${wins.length&&SOC.me.share_prs?` and your ${wins.length===1?"win":wins.length+" wins"}`:""}. Never your bodyweight or notes.</small></span><span class="switch"></span></button>`:"";
+  if(shareNow) cardBlob(shareNow);   // drawn now, so the share menu can open straight away on tap
   openSheet(`<div class="sheet-head"><div><p class="eyebrow">${ico("check")} Session ${p2.n} of ${p2.total} done</p><h2>${esc(head)}</h2></div>${closeBtn()}</div>
     <p class="mono ink2">${sessionLine(sess)}</p>
     ${wins.length?`<div class="sec"><p class="label">Better than last time</p><ul class="lines wins">${wins.map(x=>`<li><span>${esc(x.name)}${x.sub?`<br><small class="muted">${esc(x.sub)}</small>`:""}</span><b class="up">${esc(x.txt)}</b></li>`).join("")}</ul></div>`:""}
     ${ups.length?`<div class="sec"><p class="label">Going up next time</p><ul class="lines">${ups.map(u=>`<li><span>${esc(u.name)}</span><b class="up">${u.w?`↑ ${kg(u.w)} kg`:"Make it harder"}</b></li>`).join("")}</ul></div>`:""}
     ${d.phase==="Deload"?`<p class="small ink2">Deload week: the job was to recover, not to beat last time. Next block, the numbers move again.</p>`
       :!wins.length&&!ups.length?`<p class="small ink2">${first?"Next time, the app compares every lift to today and tells you what to aim for.":"Not every session sets a new number, and that's normal. Showing up and doing the work is what moves the numbers next time."}</p>`:""}
-    <button class="btn primary lg block" data-act="close">Done</button>`,"done");
+    ${shareRow}
+    ${shareNow?`<div class="row2"><button class="btn lg" data-act="sharecard">${ico("share")} Share</button><button class="btn primary lg grow" data-act="close">Done</button></div>
+      <p class="small muted center">"Share" makes a story image for Instagram or WhatsApp.</p>`:`<button class="btn primary lg block" data-act="close">Done</button>`}`,"done");
 }
 
 /* ---------- keep the screen on during a session ----------
@@ -1894,6 +2059,7 @@ function blockDone(b){
   return `<div class="head"><p class="eyebrow">${ico("flag")} Block complete</p><h1>You finished the block.</h1>
     <p class="lede">Here's what changed. Every number below came from small jumps, one session at a time.</p></div>
     ${blockSummary(b,"What you built",true)}
+    <button class="btn block" data-act="shareblock">${ico("share")} Share what you built</button>
     ${S.nextPlan?`<button class="btn primary lg block" data-act="startplanned">Start your planned block</button>
     <p class="small muted center">${esc(GOALS[S.nextPlan.goal].label)} · ${S.nextPlan.days} days a week · ${S.nextPlan.weeks} weeks. Weights carry on from here.</p>
     <button class="btn block" data-act="nextblock">Repeat this block instead</button>`
@@ -2005,10 +2171,424 @@ function afterHistChange(msg){
   toast(busy?`${msg}. Today's numbers update from your next session.`:msg);
 }
 
+/* =====================================================================
+   SOCIAL: profiles, training partners, nudges, the wins feed.
+   Needs internet (all of it reads live from Supabase). Posts to the feed (activity rows) go through
+   an outbox like other writes (SY.act), so a win logged at the gym with no signal goes up later.
+   Never posted: bodyweight, readiness, notes, pain. Nothing ranks people against each other.
+   Local cache (localStorage pt_social, this account only): {owner, me, nPartners, names, av, streaks}.
+   ===================================================================== */
+const SOC_KEY="pt_social";
+let SOC=(()=>{try{return JSON.parse(localStorage.getItem(SOC_KEY))||{};}catch(e){return {};}})();
+function socSave(){try{localStorage.setItem(SOC_KEY,JSON.stringify(SOC));}catch(e){}}
+function socReset(){SOC={owner:auth?auth.id:null}; socSave(); PRT={list:null,feed:null,invites:null,err:null,loading:false,nudged:{}}; nudgesIn=[];}
+function socOwn(){ if(auth&&SOC.owner&&SOC.owner!==auth.id) socReset(); if(auth&&!SOC.owner){SOC.owner=auth.id; socSave();} }
+// the profile row's social fields (read with the rest of the profile on every sync)
+function meFrom(p){
+  socOwn();
+  SOC.me={username:p.username||"",avatar_path:p.avatar_path||null,bio:p.bio||"",sport:p.sport||"",is_adult:!!p.is_adult,
+    share_training:!!p.share_training,share_prs:!!p.share_prs,profile_completed_at:p.profile_completed_at||null};
+  socSave();
+}
+const meDone=()=>!!(SOC.me&&SOC.me.profile_completed_at);
+const canSocial=()=>!!(auth&&sb&&meDone()&&SOC.me.is_adult);
+const online=()=>navigator.onLine&&!!sb;
+// a readable message from a Supabase error (database functions send plain sentences)
+const errMsg=e=>(e&&(e.message||e.error_description))||"Something went wrong. Try again.";
+
+/* ---------- photos: private bucket "avatars", <user_id>/avatar-<random>.jpg, shown with signed links ---------- */
+const AV_COLORS=[["#c6d9e8","#1c3348"],["#e8d4c6","#4a2a17"],["#dcd8f0","#2b2550"],["#d8c9b6","#3a2c1c"],["#d3e6d0","#1d3b1a"],["#f0d9e0","#4a1f2c"]];
+function avatar(path,name,size,extra){
+  const nm=(name||"?").trim()||"?", c=AV_COLORS[[...nm].reduce((a,ch)=>a+ch.charCodeAt(0),0)%AV_COLORS.length];
+  const hit=path&&SOC.av&&SOC.av[path], st=`width:${size}px;height:${size}px;font-size:${Math.round(size*.38)}px`;
+  if(hit&&hit.exp>Date.now()) return `<span class="av ${extra||""}" style="${st}"><img src="${esc(hit.url)}" alt=""></span>`;
+  if(path) avWant.add(path);
+  return `<span class="av ${extra||""}" style="${st};background:${c[0]};color:${c[1]}" aria-hidden="true">${esc(nm[0].toUpperCase())}</span>`;
+}
+const avWant=new Set(); let avBusy=false;
+async function loadAvatars(){
+  if(avBusy||!avWant.size||!online()) return; avBusy=true;
+  const paths=[...avWant]; avWant.clear();
+  try{
+    const {data}=await sb.storage.from("avatars").createSignedUrls(paths,60*60*24*6);
+    SOC.av=SOC.av||{}; let got=0;
+    (data||[]).forEach(r=>{ if(r.signedUrl&&r.path){SOC.av[r.path]={url:r.signedUrl,exp:Date.now()+1000*60*60*24*5}; got++;} });
+    socSave(); if(got&&!sheetKind) keepY(render);
+  }catch(e){}
+  avBusy=false;
+}
+// a photo (file or Google picture) → 512 px square JPEG
+async function toJpeg(blob){
+  let img;
+  try{ img=await createImageBitmap(blob); }
+  catch(e){ img=await new Promise((ok,no)=>{const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=URL.createObjectURL(blob);}); }
+  const w=img.width, h=img.height, s=Math.min(w,h), cv=document.createElement("canvas"); cv.width=cv.height=512;
+  cv.getContext("2d").drawImage(img,(w-s)/2,(h-s)/2,s,s,0,0,512,512);
+  return await new Promise(r=>cv.toBlob(r,"image/jpeg",.86));
+}
+async function uploadAvatar(blob){
+  const path=`${auth.id}/avatar-${Math.random().toString(36).slice(2,10)}.jpg`;
+  const {error}=await sb.storage.from("avatars").upload(path,blob,{contentType:"image/jpeg",upsert:false});
+  if(error) throw error;
+  return path;
+}
+const googlePic=()=>auth&&auth.pic?auth.pic.replace(/=s\d+(-c)?$/,"=s512-c"):null;
+
+/* ---------- make / edit your profile ---------- */
+let pf=null, pfSkip=false, ucheckT=null;
+const U_RE=/^[a-z0-9_.]{3,20}$/;
+const needProfile=()=>!!(auth&&S.user&&SOC.me&&!SOC.me.profile_completed_at&&online()&&!pfSkip);
+function pfStart(edit){
+  const m=SOC.me||{};
+  pf={edit:!!edit,username:m.username||"",name:(S.user&&S.user.name)||(auth.name||"").split(" ")[0]||"",sport:m.sport||"",bio:m.bio||"",
+    adult:m.profile_completed_at?m.is_adult:false,shareT:m.profile_completed_at?m.share_training:true,shareP:m.profile_completed_at?m.share_prs:true,
+    photo:m.avatar_path?{kind:"keep"}:googlePic()?{kind:"google",url:googlePic()}:{kind:"none"},uStatus:m.username?"mine":"",busy:false};
+}
+function pfPhoto(){
+  const ph=pf.photo, nm=pf.name||"?";
+  if(ph.kind==="keep") return avatar(SOC.me.avatar_path,nm,96,"big");
+  if(ph.url) return `<span class="av big" style="width:96px;height:96px"><img src="${esc(ph.url)}" alt=""></span>`;
+  return avatar(null,nm,96,"big");
+}
+function uHint(){
+  const st=pf.uStatus;
+  if(st==="mine") return `<span class="uh ok">${ico("check")}That's you</span>`;
+  if(st==="ok") return `<span class="uh ok">${ico("check")}Available</span>`;
+  if(st==="taken") return `<span class="uh bad">Taken. Try another.</span>`;
+  if(st==="bad") return `<span class="uh bad">3–20 characters: a–z, 0–9, _ and .</span>`;
+  if(st==="checking") return `<span class="uh">Checking…</span>`;
+  if(st==="err") return `<span class="uh bad">Couldn't check. Are you online?</span>`;
+  return `<span class="uh">3–20 characters: a–z, 0–9, _ and .</span>`;
+}
+function renderMakeProfile(){
+  document.body.dataset.view="onboard"; renderTop(true); $("#tabbar").innerHTML="";
+  const sw=(id,on,t,sub,dis)=>`<button class="choice sm" data-act="pfsw" data-v="${id}" role="switch" aria-checked="${on}" ${dis?"disabled":""}><span class="grow"><b>${t}</b><small>${sub}</small></span><span class="switch"></span></button>`;
+  setApp(`<div class="welcome pf">
+    <div class="head"><p class="eyebrow">${pf.edit?"Your profile":"One last thing"}</p><h1>${pf.edit?"Edit your profile":"Make your profile"}</h1>
+      <p class="lede">So training partners know it's you. Only partners you accept can see it.</p></div>
+    <div class="pf-photo">${pfPhoto()}<div><b>${pf.photo.kind==="google"?"Your Google photo":pf.photo.kind==="none"?"No photo yet":"Your photo"}</b>
+      <label class="link pf-up">${ico("camera")} ${pf.photo.kind==="none"?"Add a photo":"Upload a different one"}<input type="file" accept="image/*" id="pf_file" hidden></label>
+      ${pf.photo.kind!=="none"?`<button class="link" data-act="pfnophoto">No photo</button>`:""}</div></div>
+    <label class="sec"><span class="label">Username</span><span class="uin"><span>@</span><input class="textin mono" id="pf_username" value="${esc(pf.username)}" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="20"></span>
+      <span id="pf_uh">${uHint()}</span></label>
+    <label class="sec"><span class="label">First name</span><input class="textin" id="pf_name" value="${esc(pf.name)}" maxlength="40" autocomplete="given-name"></label>
+    <label class="sec"><span class="label">Sport <span class="muted">(optional)</span></span><input class="textin" id="pf_sport" value="${esc(pf.sport)}" maxlength="40" placeholder="Futsal, netball, running…"></label>
+    <label class="sec"><span class="label">Bio <span class="muted">(optional)</span></span><textarea class="textin" id="pf_bio" maxlength="150" rows="3">${esc(pf.bio)}</textarea>
+      <span class="small muted mono right" id="pf_bc">${pf.bio.length} / 150</span></label>
+    <div class="sec">
+      <button class="choice sm" data-act="pfsw" data-v="adult" role="checkbox" aria-checked="${pf.adult}"><span class="box">${ico("check")}</span><span class="grow"><b>I'm 18 or older</b><small>Training partners and sharing are for adults.</small></span></button>
+      ${sw("shareT",pf.adult&&pf.shareT,"Share my training with partners","Which days you train, and if you've trained this week",!pf.adult)}
+      ${sw("shareP",pf.adult&&pf.shareP,"Share my wins","New bests and finished blocks, for high-fives",!pf.adult)}
+    </div>
+    <p class="small muted">Never shared: your bodyweight, how you're feeling, or notes. You can change all of this later.</p>
+    <button class="btn primary lg block" data-act="pfsave" ${pf.busy?"disabled":""}>${pf.busy?"Saving…":pf.edit?"Save changes":"Save my profile"}</button>
+    <button class="btn block" data-act="pflater">${pf.edit?"Cancel":"Not now"}</button>
+  </div>`);
+}
+async function pfCheck(){
+  const u=pf.username;
+  if(SOC.me&&u===SOC.me.username&&u){pf.uStatus="mine"; return;}
+  if(!U_RE.test(u)){pf.uStatus=u?"bad":""; return;}
+  pf.uStatus="checking"; paintU();
+  try{ const {data,error}=await sb.rpc("username_available",{name:u}); if(pf&&pf.username===u) pf.uStatus=error?"err":data?"ok":"taken"; }
+  catch(e){ if(pf&&pf.username===u) pf.uStatus="err"; }
+  paintU();
+}
+function paintU(){const el=document.getElementById("pf_uh"); if(el&&pf) el.innerHTML=uHint();}
+async function pfSave(){
+  if(!pf||pf.busy) return;
+  if(!online()){toast("Connect to the internet to save your profile"); return;}
+  if(!U_RE.test(pf.username)){pf.uStatus="bad"; paintU(); toast("Pick a username first"); return;}
+  if(pf.uStatus!=="ok"&&pf.uStatus!=="mine"){await pfCheck(); if(pf.uStatus!=="ok"&&pf.uStatus!=="mine"){toast(pf.uStatus==="taken"?"That username is taken":"Check your username"); return;}}
+  if(!pf.name.trim()){toast("Add your first name"); return;}
+  pf.busy=true; renderMakeProfile();
+  const old=SOC.me&&SOC.me.avatar_path; let path=old;
+  try{
+    if(pf.photo.kind==="upload") path=await uploadAvatar(pf.photo.blob);
+    else if(pf.photo.kind==="google"){ try{ const r=await fetch(pf.photo.url,{mode:"cors"}); if(!r.ok) throw 0; path=await uploadAvatar(await toJpeg(await r.blob())); }catch(e){ path=null; } }
+    else if(pf.photo.kind==="none") path=null;
+    const row={username:pf.username,name:pf.name.trim().slice(0,40),sport:pf.sport.trim()||null,bio:pf.bio.trim()||null,is_adult:pf.adult,
+      share_training:pf.adult&&pf.shareT,share_prs:pf.adult&&pf.shareP,avatar_path:path,profile_completed_at:(SOC.me&&SOC.me.profile_completed_at)||new Date().toISOString()};
+    const {error}=await sb.from("profiles").update(row).eq("id",auth.id);
+    if(error){ if(path&&path!==old) sb.storage.from("avatars").remove([path]).catch(()=>{});
+      throw (error.code==="23505"?{message:"That username was just taken. Try another."}:error); }
+    if(old&&old!==path) sb.storage.from("avatars").remove([old]).catch(()=>{});
+    if(path&&pf.photo.url){SOC.av=SOC.av||{};}
+    SOC.me={...(SOC.me||{}),...row}; socSave();
+    if(S.user){S.user.name=row.name; save();}
+    const wasEdit=pf.edit; pf=null; prof=wasEdit; render(); window.scrollTo(0,0);
+    toast(wasEdit?"Profile saved":"Profile made. Invite a training partner from the Partners tab.");
+  }catch(e){ pf.busy=false; renderMakeProfile(); toast(errMsg(e)); }
+}
+
+/* ---------- your profile screen (top-right icon) ---------- */
+var prof=false;
+// full calendar weeks where every planned session was done, from your own sessions
+function weekStreaks(){
+  const days={}; S.blocks.forEach(b=>{days[b.id]=b.days.length;});
+  const wk={}; S.sessions.forEach(s=>{ if(s.skipped) return; const m=mondayOf(s.date); const o=wk[m]=wk[m]||{n:0,t:0}; o.n++; o.t=Math.max(o.t,days[s.blockId]||(S.user&&S.user.days)||3); });
+  const full=m=>wk[m]&&wk[m].n>=wk[m].t;
+  let best=0, run=0, prev=null;
+  Object.keys(wk).sort().forEach(m=>{ if(!full(m)){run=0; prev=m; return;} run=prev&&addDays(prev,7)===m&&full(prev)?run+1:1; best=Math.max(best,run); prev=m; });
+  let cur=0, m=mondayOf(today()); if(!full(m)) m=addDays(m,-7);
+  while(full(m)){cur++; m=addDays(m,-7);}
+  return {best,cur,thisFull:full(mondayOf(today()))};
+}
+// new bests this block: each session where an exercise's top set beat everything before it
+function prsThisBlock(b){
+  if(!b) return 0; let n=0; const best={};
+  blockSessions(b,true).forEach(s=>{ if(s.skipped||s.phase==="Deload") return;
+    const top={}; setsOf(s.id).forEach(x=>{ if(x.power) return; const k=x.exKey+"|"+x.exName, t=top[k]; if(!t||x.w>t.w||(x.w===t.w&&x.r>t.r)) top[k]=x; });
+    Object.entries(top).forEach(([k,x])=>{ const p=best[k]; if(p&&(x.w>p.w||(x.w===p.w&&x.r>p.r))) n++; if(!p||x.w>p.w||(x.w===p.w&&x.r>p.r)) best[k]=x; });
+  });
+  return n;
+}
+function renderProfile(){
+  const m=SOC.me||{}, u=S.user||{}, b=B(), st=weekStreaks(), nm=u.name||(auth&&auth.name)||"";
+  const done=S.blocks.filter(x=>x.status==="done").length, logged=S.sessions.filter(s=>!s.skipped).length, prs=prsThisBlock(b);
+  const badge=(ic,cls,v,l)=>`<div class="badge"><span class="bi ${cls}">${ico(ic)}</span><b>${v}</b><span>${l}</span></div>`;
+  const sw=(id,on,t,dis)=>`<button class="choice sm" data-act="profsw" data-v="${id}" role="switch" aria-checked="${on}" ${dis?"disabled":""}><span class="grow"><b>${t}</b></span><span class="switch"></span></button>`;
+  setApp(`<div class="row between"><button class="icon-btn" data-act="profback" aria-label="Back">${ico("left")}</button>
+      ${meDone()?`<button class="btn sm" data-act="pfedit">Edit profile</button>`:""}</div>
+    <div class="prof-head">${avatar(m.avatar_path,nm,104,"big")}
+      <h1>${esc(nm||"You")}</h1>${m.username?`<p class="mono muted">@${esc(m.username)}</p>`:""}
+      <p class="chips">${u.goal?`<span>${esc(GOALS[u.goal].label)}</span>`:""}${m.sport?`<span>${esc(m.sport)}</span>`:""}</p>
+      ${m.bio?`<p class="ink2">${esc(m.bio)}</p>`:""}
+      ${meDone()?"":`<button class="btn primary block" data-act="pfedit">Make your profile</button><p class="small muted">${online()?"Add a photo and a username so training partners know it's you.":"Connect to the internet to make your profile."}</p>`}
+    </div>
+    <section><h3 class="sec-t">Earned in training</h3><div class="badges">
+      ${badge("flag","k",done,`Block${done===1?"":"s"} finished`)}${badge("check","g",logged,`Session${logged===1?"":"s"} logged`)}
+      ${badge("flame","o",st.best?`${st.best} wk`:"0",`Best streak of full weeks`)}${badge("progress","b",prs,`New best${prs===1?"":"s"} this block`)}</div></section>
+    ${meDone()?`<section><h3 class="sec-t">Sharing</h3>
+      ${sw("share_training",m.share_training,"Share my training with partners",!m.is_adult)}
+      ${sw("share_prs",m.share_prs,"Share my wins",!m.is_adult)}
+      <p class="small muted">${m.is_adult?"Partners see which days you train and your wins. Never your bodyweight or notes.":"Sharing is for adults. Edit your profile if you're 18 or older."}</p></section>`:""}
+    <section><h3 class="sec-t">Training and this phone</h3>
+      <button class="btn block" data-act="trainset">Goal, days, equipment and settings</button>
+      ${auth?`<p class="ink2 small">Signed in as ${esc(auth.email||auth.name||"you")}</p><p class="sync-st" id="syncSt" role="status">${syncHTML()}</p>`:""}
+      <button class="btn block" data-act="signout">Sign out</button>
+      <button class="btn block danger" data-act="reset">Reset everything</button>
+      <p class="small muted center">v0.5 · <a href="privacy.html">Privacy</a></p></section>`);
+  loadAvatars();
+}
+async function profSwitch(k){
+  if(!canSocial()) return; if(!online()){toast("Connect to the internet to change this"); return;}
+  const v=!SOC.me[k]; SOC.me[k]=v; socSave(); keepY(render);
+  const {error}=await sb.from("profiles").update({[k]:v}).eq("id",auth.id);
+  if(error){SOC.me[k]=!v; socSave(); keepY(render); toast(errMsg(error));}
+}
+
+/* ---------- training partners ---------- */
+let PRT={list:null,feed:null,invites:null,err:null,loading:false,nudged:{}}, nudgesIn=[], socAt=0;
+const WEEK_DOTS=["M","T","W","T","F","S","S"];
+// one partner's week from list_partners: done ✓, planned but missed ○, still planned (dashed), rest –
+function partnerWeek(p){
+  if(!p.session_dates||!p.train_days) return null;
+  const set=new Set(p.session_dates), mon=mondayOf(today()), t=today(), td=p.train_days||[];
+  const days=WEEK_DOTS.map((l,i)=>{const d=addDays(mon,i); return {l,d,st:set.has(d)?"ok":td.includes(i)?(d<t?"miss":"plan"):"rest"};});
+  const done=days.filter(x=>x.st==="ok").length, plan=p.planned_per_week||td.length||0;
+  // streak of full weeks: this week counts once it's full, otherwise it starts from last week
+  const full=m=>{let n=0; for(let i=0;i<7;i++) if(set.has(addDays(m,i))) n++; return plan>0&&n>=plan;};
+  let streak=0, m=full(mon)?mon:addDays(mon,-7); while(streak<8&&full(m)){streak++; m=addDays(m,-7);}
+  return {days,done,plan,streak,missed:days.some(x=>x.st==="miss")};
+}
+const agoTxt=iso=>{const s=(Date.now()-Date.parse(iso))/1000; if(s<3600) return Math.max(1,Math.round(s/60))+"m"; if(s<86400) return Math.round(s/3600)+"h"; const d=Math.round(s/86400); return d===1?"yesterday":d+"d";};
+async function loadPartners(force){
+  if(!canSocial()||!online()){PRT.err=online()?null:"offline"; return;}
+  if(PRT.loading) return; if(!force&&PRT.list&&Date.now()-socAt<30000) return;
+  PRT.loading=true; PRT.err=null;
+  try{
+    const [l,f,i,n]=await Promise.all([
+      sb.rpc("list_partners"),
+      sb.from("activity").select("id,user_id,kind,payload,session_id,created_at").order("created_at",{ascending:false}).limit(50),
+      sb.from("partner_invites").select("token,created_at,expires_at,used_by").is("used_by",null).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}),
+      sb.from("nudges").select("to_user").eq("from_user",auth.id).eq("nudge_date",today())]);
+    const bad=[l,f,i,n].find(r=>r.error); if(bad) throw bad.error;
+    PRT.list=l.data||[]; PRT.invites=i.data||[]; PRT.nudged={}; (n.data||[]).forEach(r=>{PRT.nudged[r.to_user]=true;});
+    const ids=(f.data||[]).map(a=>a.id), rx=ids.length?await sb.from("reactions").select("activity_id,user_id").in("activity_id",ids):{data:[]};
+    const cnt={}, mine={}; (rx.data||[]).forEach(r=>{cnt[r.activity_id]=(cnt[r.activity_id]||0)+1; if(r.user_id===auth.id) mine[r.activity_id]=true;});
+    PRT.feed=(f.data||[]).map(a=>({...a,hf:cnt[a.id]||0,mine:!!mine[a.id]}));
+    SOC.nPartners=PRT.list.length; SOC.names={}; PRT.list.forEach(p=>{SOC.names[p.partner_id]={name:p.name,avatar_path:p.avatar_path};}); socSave();
+    socAt=Date.now();
+  }catch(e){ PRT.err=navigator.onLine?errMsg(e):"offline"; }
+  PRT.loading=false;
+}
+// nudges you've received and not seen yet: shown once on Today, then marked seen
+async function loadNudges(){
+  if(!canSocial()||!online()) return;
+  try{
+    const {data,error}=await sb.from("nudges").select("id,from_user,created_at").eq("to_user",auth.id).is("seen_at",null).order("created_at");
+    if(error||!data||!data.length) return;
+    if(!SOC.names||data.some(n=>!SOC.names[n.from_user])) await loadPartners(true);
+    nudgesIn=data; if(tab==="today"&&!sheetKind) keepY(render);
+    await sb.from("nudges").update({seen_at:new Date().toISOString()}).in("id",data.map(n=>n.id));
+  }catch(e){}
+}
+function nudgeHTML(){
+  if(!nudgesIn.length) return "";
+  const names=[...new Set(nudgesIn.map(n=>(SOC.names&&SOC.names[n.from_user]||{}).name||"A partner"))], first=nudgesIn[0], who=SOC.names&&SOC.names[first.from_user]||{};
+  return `<section class="nudge" aria-label="Nudge">${avatar(who.avatar_path,who.name||"P",44)}<div class="grow"><b>${esc(andList(names))} nudged you 💪</b><span>Let's go.</span></div>
+    <button class="icon-btn quiet" data-act="nudgeoff" aria-label="Dismiss">${ico("x")}</button></section>`;
+}
+// called after each sync while online: unseen nudges, at most once a minute
+function socTick(){ if(Date.now()-(socTick.at||0)<60000) return; socTick.at=Date.now(); loadNudges(); }
+
+function renderPartners(){
+  let h=`<div class="phead"><div class="head"><p class="eyebrow">Week of ${fmtDate(mondayOf(today()))}</p><h1>Partners</h1></div>
+    ${canSocial()&&online()?`<button class="btn primary sm" data-act="invite">${ico("plus")} Invite</button>`:""}</div>`;
+  if(!auth){setApp(h); return;}
+  if(!meDone()){setApp(h+`<section class="card"><h3>Make your profile first</h3><p class="ink2">Training partners see your photo and name, so you need a profile before you can invite anyone.</p>
+    <button class="btn primary block" data-act="pfedit" ${online()?"":"disabled"}>Make your profile</button>${online()?"":`<p class="small muted">Connect to the internet to make your profile.</p>`}</section>`); return;}
+  if(!SOC.me.is_adult){setApp(h+`<section class="card"><h3>Partners are for adults</h3><p class="ink2">If you're 18 or older, edit your profile and tick the box.</p><button class="btn block" data-act="pfedit">Edit profile</button></section>`); return;}
+  if(!online()||PRT.err==="offline"){setApp(h+`<div class="note">${ico("info")}<div><b>Connect to see your partners.</b> Your training still logs and syncs when you're back online.</div></div>`); return;}
+  if(!PRT.list){setApp(h+`<p class="muted">Loading your partners…</p>`); loadPartners().then(()=>{if(tab==="partners"&&!prof) keepY(render);}); return;}
+  if(PRT.err) h+=`<div class="note">${ico("info")}<div>${esc(PRT.err)}</div></div>`;
+  if(!PRT.list.length) h+=`<section class="card inverse"><h3>Train with a friend</h3><p class="muted">Invite someone you train with. You'll see each other's week, high-five new bests, and can nudge each other when a day gets missed.</p>
+    <button class="btn block" data-act="invite">${ico("plus")} Invite a training partner</button></section>`;
+  PRT.list.forEach(p=>{
+    const w=partnerWeek(p), sub=[p.username?"@"+p.username:"",p.goal&&GOALS[p.goal]?GOALS[p.goal].label:"",p.sport||""].filter(Boolean).join(" · ");
+    h+=`<section class="card pcard"><button class="prow" data-act="partner" data-v="${esc(p.partner_id)}">${avatar(p.avatar_path,p.name,44)}<span class="grow"><b>${esc(p.name||"Partner")}</b><small class="mono">${esc(sub)}</small></span>
+      ${w?`<span class="pcount"><b class="mono">${w.done} of ${w.plan}</b><small>this week</small></span>`:`<span class="small muted">Training hidden</span>`}</button>
+      ${w?`<div class="pdays">${w.days.map(x=>`<span class="${x.d===today()?"now":""}">${x.l}<i class="${x.st}">${x.st==="ok"?ico("check"):x.st==="rest"?"–":""}</i></span>`).join("")}</div>
+        ${w.streak>=1?`<p class="small ink2 streak">${ico("flame")} ${w.streak} full week${w.streak>1?"s":""} in a row</p>`:""}
+        ${w.missed?(PRT.nudged[p.partner_id]?`<p class="small muted center">Nudged today</p>`:`<button class="btn block" data-act="nudge" data-v="${esc(p.partner_id)}">Send a nudge 💪</button>`):""}`:""}
+    </section>`;
+  });
+  if(PRT.list.length) h+=`<div class="pkey"><span><i class="ok"></i>Done</span><span><i class="miss"></i>Missed</span><span><i class="plan"></i>Planned</span><span>– Rest</span></div>`;
+  h+=`<h2 class="sec-t">Wins</h2>`;
+  h+=PRT.feed&&PRT.feed.length?`<div class="feed">${PRT.feed.map(postHTML).join("")}</div>`:`<p class="small muted">Nothing yet. When you or a partner finish a session, it shows here.</p>`;
+  if(PRT.invites&&PRT.invites.length) h+=`<h3 class="sec-t small">Open invites</h3>${PRT.invites.map(i=>`<div class="invrow"><span>Sent ${agoTxt(i.created_at)==="yesterday"?"yesterday":agoTxt(i.created_at)+" ago"} · ends ${fmtDate(i.expires_at.slice(0,10))}</span><button class="link" data-act="invcancel" data-v="${esc(i.token)}">Cancel</button></div>`).join("")}`;
+  setApp(h); loadAvatars();
+}
+function postHTML(a){
+  const me=a.user_id===auth.id, who=me?{name:"You",avatar_path:SOC.me&&SOC.me.avatar_path}:(SOC.names&&SOC.names[a.user_id])||{name:"Partner"}, P=a.payload||{};
+  const meNm=me?((S.user&&S.user.name)||"Y"):who.name;
+  let kind="", body="";
+  if(a.kind==="session"){kind="session"; body=`<b>${esc(P.name||"Session")}</b> <span class="mono muted">${P.sets||0} sets${P.volume_kg?` · ${Number(P.volume_kg).toLocaleString("en")} kg`:""}</span>`;}
+  else if(a.kind==="pr"){kind="new best"; body=`<b>${esc(P.exercise||"")}</b> <span class="mono">${esc(P.from||"")} → ${esc(P.to||"")}</span>`;}
+  else if(a.kind==="block_done"){kind="finished a block"; body=`<b>${esc(GOALS[P.goal]?GOALS[P.goal].label:"Block")} · ${P.weeks||"?"} weeks · ${P.sessions_done||0} sessions</b>${(P.lifts||[]).length?`<span class="mono lifts">${P.lifts.slice(0,4).map(l=>`${esc(l.exercise)} ${esc(l.from)} → ${esc(l.to)}`).join("<br>")}</span>`:""}`;}
+  else if(a.kind==="streak"){kind="streak"; body=`<b>${P.weeks||"?"} full weeks in a row</b>`;}
+  return `<article class="post">${avatar(who.avatar_path,meNm,40)}<div class="grow"><p class="small"><b>${esc(who.name)}</b> <span class="muted">· ${kind} · ${agoTxt(a.created_at)}</span></p><p class="pbody">${body}</p>
+    ${me?(a.hf?`<p class="small muted">🙌 ${a.hf} high-five${a.hf>1?"s":""}</p>`:""):`<button class="hf${a.mine?" on":""}" data-act="hf" data-v="${esc(a.id)}" aria-pressed="${a.mine}">🙌 ${a.hf?a.hf:"High-five"}</button>`}</div></article>`;
+}
+function partnerSheet(id){
+  const p=(PRT.list||[]).find(x=>x.partner_id===id); if(!p) return;
+  openSheet(`<div class="sheet-head"><div class="row">${avatar(p.avatar_path,p.name,52)}<div><h2>${esc(p.name||"Partner")}</h2>${p.username?`<p class="mono small muted">@${esc(p.username)}</p>`:""}</div></div>${closeBtn()}</div>
+    ${p.bio?`<p class="ink2">${esc(p.bio)}</p>`:""}
+    <p class="small muted">${[p.goal&&GOALS[p.goal]?GOALS[p.goal].label:"",p.sport||"",p.partnered_at?"Partners since "+fmtDate(p.partnered_at.slice(0,10)):""].filter(Boolean).join(" · ")}</p>
+    ${p.last_session?`<p class="small ink2">Last session: ${fmtDate(p.last_session)}</p>`:p.session_dates?"":`<p class="small muted">${esc(p.name||"They")} keeps their training private.</p>`}
+    <button class="btn block danger" data-act="unpartner" data-v="${esc(p.partner_id)}">Remove partner</button>
+    <button class="btn block" data-act="close">Close</button>`,"partner");
+}
+async function sendInvite(){
+  if(!online()){toast("Connect to the internet to invite someone"); return;}
+  const {data,error}=await sb.rpc("create_partner_invite"); if(error){toast(errMsg(error)); return;}
+  const url=`${location.origin}${location.pathname}?invite=${encodeURIComponent(data)}`, nm=(S.user&&S.user.name)||"";
+  const text=`${nm?nm+" wants":"Want"} to train together on Performance Tracker. Tap to be training partners:`;
+  loadPartners(true).then(()=>{if(tab==="partners") keepY(render);});
+  try{ if(navigator.share){ await navigator.share({title:"Train with me",text,url}); return; } }catch(e){ if(e&&e.name==="AbortError") return; }
+  openSheet(`<div class="sheet-head"><h2>Send this link</h2>${closeBtn()}</div><p class="ink2">Anyone who opens it can become your training partner. It works once, for 7 days.</p>
+    <input class="textin mono" readonly value="${esc(url)}" id="invUrl">
+    <a class="btn primary lg block" href="https://wa.me/?text=${encodeURIComponent(text+" "+url)}" target="_blank" rel="noopener">Send on WhatsApp</a>
+    <button class="btn block" data-act="invcopy">Copy link</button>`,"invite");
+}
+async function sendNudge(id){
+  if(!online()){toast("Connect to the internet to send a nudge"); return;}
+  const {error}=await sb.from("nudges").insert({to_user:id,nudge_date:today()});
+  if(error&&error.code==="23505"){PRT.nudged[id]=true; keepY(render); toast("Already nudged today"); return;}
+  if(error){toast(errMsg(error)); return;}
+  PRT.nudged[id]=true; keepY(render); toast("Nudge sent 💪");
+}
+async function highFive(id){
+  const a=(PRT.feed||[]).find(x=>x.id===id); if(!a||!online()) return;
+  const on=!a.mine; a.mine=on; a.hf+=on?1:-1; keepY(render);
+  const r=on?await sb.from("reactions").insert({activity_id:id}):await sb.from("reactions").delete().eq("activity_id",id).eq("user_id",auth.id);
+  if(r.error&&r.error.code!=="23505"){a.mine=!on; a.hf+=on?-1:1; keepY(render); toast(errMsg(r.error));}
+}
+async function removePartner(id){
+  const [a,b]=[auth.id,id].sort();
+  const {error}=await sb.from("partnerships").delete().eq("user_a",a).eq("user_b",b);
+  if(error){toast(errMsg(error)); return;}
+  closeSheet(); await loadPartners(true); keepY(render); toast("Partner removed");
+}
+async function cancelInvite(tok){
+  const {error}=await sb.from("partner_invites").delete().eq("token",tok);
+  if(error){toast(errMsg(error)); return;}
+  PRT.invites=(PRT.invites||[]).filter(i=>i.token!==tok); keepY(render); toast("Invite cancelled");
+}
+
+/* ---------- opening an invite link: …/?invite=<token> ---------- */
+const INV_KEY="pt_invite";
+let inviteTok=(()=>{try{return localStorage.getItem(INV_KEY);}catch(e){return null;}})(), invite=null;
+(()=>{const t=new URLSearchParams(location.search).get("invite"); if(t){inviteTok=t; try{localStorage.setItem(INV_KEY,t);}catch(e){} history.replaceState(null,"",location.pathname);}})();
+function inviteDone(){inviteTok=null; invite=null; try{localStorage.removeItem(INV_KEY);}catch(e){}}
+const wantInvite=()=>!!(inviteTok&&auth&&online());
+function renderInvite(){
+  document.body.dataset.view="onboard"; renderTop(true); $("#tabbar").innerHTML="";
+  if(!invite){setApp(`<p class="muted">Opening your invite…</p>`);
+    sb.rpc("get_partner_invite",{invite_token:inviteTok}).then(({data,error})=>{ const r=Array.isArray(data)?data[0]:data;
+      invite=error?{err:errMsg(error)}:r?r:{valid:false}; render(); }); return;}
+  if(invite.err||!invite.valid){setApp(`<div class="welcome"><div class="head"><p class="eyebrow">Training partner invite</p><h1>This invite doesn't work any more</h1>
+    <p class="lede">${esc(invite.err||"It may have expired (invites last 7 days) or been used already. Ask your friend to send a new one.")}</p></div>
+    <button class="btn primary lg block" data-act="invskip">OK</button></div>`); return;}
+  const nm=invite.inviter_name||"A friend";
+  setApp(`<div class="welcome invite"><div class="prof-head">${avatar(invite.inviter_avatar_path,nm,112,"big")}<p class="eyebrow">Training partner invite</p>
+      <h1>${esc(nm)} wants to train with you</h1>${invite.inviter_username?`<p class="mono muted">@${esc(invite.inviter_username)}</p>`:""}</div>
+    <section class="card"><p class="label">As partners you can</p><ul class="ticks"><li>${ico("check")}See each other's training week</li><li>${ico("check")}High-five new bests and finished blocks</li><li>${ico("check")}Send a nudge when someone misses a day</li></ul>
+      <p class="small muted">You choose what you share in your profile. You can remove a partner any time.</p></section>
+    <button class="btn primary lg block" data-act="invaccept">Accept and become partners</button>
+    <button class="btn block" data-act="invskip">Not now</button></div>`);
+  loadAvatars();
+}
+async function acceptInvite(){
+  const {error}=await sb.rpc("accept_partner_invite",{invite_token:inviteTok});
+  if(error){invite={err:errMsg(error)}; render(); return;}
+  const nm=invite.inviter_name||"your friend"; inviteDone(); PRT.list=null; tab="partners"; prof=false; render(); window.scrollTo(0,0);
+  toast(`You and ${nm} are training partners`);
+}
+
+/* ---------- posting wins (activity), through the sync outbox ---------- */
+let postPending=null;
+const postable=()=>canSocial()&&(SOC.nPartners||0)>0&&(SOC.me.share_prs||SOC.me.share_training);
+// the rows one finished session posts (never bodyweight, readiness, notes or pain)
+function postsFor(sess,wins,b,fin){
+  const m=SOC.me, out=[], sets=setsOf(sess.id);
+  if(m.share_training) out.push({kind:"session",payload:{name:sess.dayName,sets:sets.length,volume_kg:Math.round(sets.reduce((a,x)=>a+(+x.w||0)*(+x.r||0),0))}});
+  if(m.share_prs) wins.forEach(w=>out.push({kind:"pr",payload:{exercise:w.name,from:w.from,to:w.to}}));
+  if(m.share_prs&&fin) out.push({kind:"block_done",payload:{goal:b.goal,weeks:b.weeks,sessions_done:blockSessions(b,true).filter(s=>!s.skipped).length,
+    lifts:liftLines(b).filter(o=>o.best.w>o.first.w||o.best.r>o.first.r).map(o=>o.best.w>0?{exercise:o.name,from:kg(o.first.w)+" kg",to:kg(o.best.w)+" kg"}:{exercise:o.name,from:o.first.r+" reps",to:o.best.r+" reps"})}});
+  if(m.share_training){ const st=weekStreaks(), wk=mondayOf(today()); SOC.streaks=SOC.streaks||{};
+    if(st.thisFull&&[2,4,8].includes(st.cur)&&!SOC.streaks[wk]){ out.push({kind:"streak",payload:{weeks:st.cur}}); out.streakWeek=wk; } }
+  return out;
+}
+function postQueue(rows,sessId){
+  SY.act=SY.act||[]; rows.forEach(r=>SY.act.push({id:crypto.randomUUID?crypto.randomUUID():uuid4(),kind:r.kind,payload:r.payload,session_id:sessId}));
+  if(rows.streakWeek){SOC.streaks[rows.streakWeek]=true; socSave();}
+  sySave(); clearTimeout(flushT); flushT=setTimeout(()=>syncNow(false),800);
+}
+function uuid4(){const b=new Uint8Array(16); crypto.getRandomValues(b); b[6]=(b[6]&15)|64; b[8]=(b[8]&63)|128; const h=[...b].map(x=>x.toString(16).padStart(2,"0")).join(""); return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`;}
+// sends queued posts and removes posts of deleted sessions; same error rules as the rest of sync
+async function syActFlush(){
+  const q=(SY.act||[]).slice();
+  if(q.length){
+    const {error,status}=await sb.from("activity").upsert(q.map(a=>({id:a.id,kind:a.kind,payload:a.payload,session_id:a.session_id})),{onConflict:"id",ignoreDuplicates:true});
+    if(error){ if(syTemp(status)) throw {status}; SY.failed.push({t:"activity",id:"",msg:(error.message||"").slice(0,120),at:Date.now()}); }
+    const sent=new Set(q.map(a=>a.id)); SY.act=(SY.act||[]).filter(a=>!sent.has(a.id)); sySave();
+  }
+  const del=(SY.actDel||[]).slice();
+  for(let i=0;i<del.length;i+=200){
+    const part=del.slice(i,i+200), {error,status}=await sb.from("activity").delete().in("session_id",part);
+    if(error&&syTemp(status)) throw {status};
+    SY.actDel=(SY.actDel||[]).filter(x=>!part.includes(x)); sySave();
+  }
+}
+
 /* ---------- sheets: tips, why, settings, confirm ---------- */
 function closeBtn(){return `<button class="icon-btn quiet" data-act="close" aria-label="Close">${ico("x")}</button>`;}
 function openSheet(html,kind){sheetKind=kind||"x"; $("#sheet-root").innerHTML=`<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div>`;}
-function closeSheet(){$("#sheet-root").innerHTML=""; sheetKind=null; editing=null;}
+function closeSheet(){
+  if(sheetKind==="done"&&postPending){ if(postPending.on) postQueue(postPending.rows,postPending.sid); postPending=null; }
+  $("#sheet-root").innerHTML=""; sheetKind=null; editing=null;}
 function tipHTML(k){const t=TIPS[k]; if(!t) return ""; return `<p class="ink2">${esc(t.t)}</p><p class="science"><b>The science:</b> ${esc(t.s)}</p>`;}
 function tipSheet(k){const t=TIPS[k]; if(!t) return; openSheet(`<div class="sheet-head"><h2>${esc(t.h)}</h2>${closeBtn()}</div>${tipHTML(k)}<button class="btn block" data-act="close">Got it</button>`,"tip");}
 function whySheet(i){
@@ -2022,17 +2602,13 @@ function whySheet(i){
 }
 function settingsSheet(){
   const u=S.user;
-  openSheet(`<div class="sheet-head"><h2>Profile</h2>${closeBtn()}</div>
-    <label class="sec"><span class="label">Your name</span><input class="textin" id="nameIn" value="${esc(u.name)}" placeholder="Optional" autocomplete="given-name"></label>
+  openSheet(`<div class="sheet-head"><h2>Training settings</h2>${closeBtn()}</div>
     <div class="sec"><p class="label">Your plan</p><p class="ink2">${esc(GOALS[u.goal].label)} · ${u.days} days a week · ${esc(EXP[u.exp].label)}</p>
       <button class="btn block" data-act="replan">Change goal, days or experience</button><p class="small muted">This starts a new block. Your history stays.</p></div>
     <div class="sec"><p class="label">Where you train</p>${Object.entries(EQUIP).map(([k,x])=>`<button class="choice sm${u.equip===k?" on":""}" data-act="equip" data-v="${k}" aria-pressed="${u.equip===k}"><span class="grow"><b>${esc(x.label)}</b></span><span class="radio">${ico("check")}</span></button>`).join("")}</div>
     <div class="sec"><p class="label">Settings</p>
       <button class="choice sm" data-act="prefscreen" role="switch" aria-checked="${canWake&&prefs.screenOn}" ${canWake?"":"disabled"}><span class="grow"><b>Keep screen on during sessions</b><small>${canWake?"Your phone won't lock while you train, so the rest timer stays in view. Uses a little more battery.":"This phone or browser can't do this yet."}</small></span><span class="switch"></span></button></div>
     ${IS_LOCAL?`<div class="sec"><p class="label">Try it out (preview only)</p><button class="btn block" data-act="demo">Load demo data</button><p class="small muted">Fills in 3 weeks of made-up sessions so you can see Progress working.</p></div>`:""}
-    <div class="sec"><p class="label">Account</p>${auth?`<p class="ink2">Signed in as ${esc(auth.email||auth.name||"you")}</p><p class="sync-st" id="syncSt" role="status">${syncHTML()}</p>`:""}
-      <button class="btn block" data-act="signout">Sign out</button></div>
-    <div class="sec"><button class="btn block danger" data-act="reset">Reset everything</button></div>
     <p class="small muted center">Saved on this phone first, then to your account · v0.5 · <a href="privacy.html">Privacy</a></p>`,"settings");
 }
 let pendingOk=null;
@@ -2083,7 +2659,7 @@ function nextBlock(){
    EVENTS
    ===================================================================== */
 const ACT={
-  tab:d=>{tab=d.v; showNext=false; hist=null; histEdit=null; render(); window.scrollTo(0,0);},
+  tab:d=>{tab=d.v; showNext=false; hist=null; histEdit=null; prof=false; if(d.v==="partners") loadPartners(true).then(()=>{if(tab==="partners"&&!prof) keepY(render);}); render(); window.scrollTo(0,0);},
   ob:d=>obPick(d.f,d.v),
   obback:()=>{ob.step=Math.max(0,ob.step-1); render();},
   obcancel:()=>{ob=null; render();},
@@ -2102,6 +2678,8 @@ const ACT={
   },
   skip:()=>askConfirm("Skip this session?","It's marked as skipped and you move on to the next one. Your weights stay where they are.","Skip session",()=>finishSession(true)),
   restadj:d=>adjRest(+d.v),
+  sharecard:()=>shareCard(shareNow),
+  shareblock:()=>{const b=B(); if(!b) return; shareNow=blockCard(b); shareCard(shareNow);},
   restskip:()=>stopRest(),
   weeks:d=>{const b=B(), p=pos(b); const nw=b.weeks+(+d.v); if(nw<Math.max(3,Math.min(p.week,b.weeks))||nw>12) return; b.weeks=nw; resetDraftIfClean(); save(); render();},
   editex:d=>{editTgt=d.t||null; editing={d:+d.d,e:+d.e}; editSheet();},
@@ -2111,7 +2689,26 @@ const ACT={
     if(d.f==="hi") e.hi=Math.min(30,Math.max(e.lo,e.hi+v));
     planChanged();},
   swap:d=>{const b=EB(), e=b.days[editing.d].ex[editing.e]; if(b.days[editing.d].ex.some((x,i)=>x.key===d.k&&i!==editing.e)){toast("That one's already in this session"); return;} e.key=d.k; planChanged();},
-  settings:()=>{settingsSheet(); syncNow(false);},
+  settings:()=>{prof=true; hist=null; render(); window.scrollTo(0,0); syncNow(false);},
+  trainset:()=>settingsSheet(),
+  profback:()=>{prof=false; render(); window.scrollTo(0,0);},
+  pfedit:()=>{if(!online()){toast("Connect to the internet to edit your profile"); return;} pfStart(meDone()); render(); window.scrollTo(0,0); if(pf.username) pfCheck();},
+  pfsw:d=>{if(!pf) return; if(d.v==="adult") pf.adult=!pf.adult; else pf[d.v]=!pf[d.v]; keepY(renderMakeProfile);},
+  pfnophoto:()=>{if(!pf) return; pf.photo={kind:"none"}; keepY(renderMakeProfile);},
+  pfsave:()=>pfSave(),
+  pflater:()=>{const e=pf&&pf.edit; pf=null; if(!e) pfSkip=true; prof=!!e; render(); window.scrollTo(0,0);},
+  profsw:d=>profSwitch(d.v),
+  postsw:(d,el)=>{if(!postPending) return; postPending.on=!postPending.on; const b=document.querySelector('[data-act="postsw"]'); if(b) b.setAttribute("aria-checked",postPending.on);},
+  invite:()=>sendInvite(),
+  invcopy:()=>{const el=document.getElementById("invUrl"); if(!el) return; try{navigator.clipboard.writeText(el.value).then(()=>toast("Link copied"),()=>{el.select(); toast("Select the link and copy it");});}catch(e){el.select();}},
+  invcancel:d=>cancelInvite(d.v),
+  invaccept:()=>acceptInvite(),
+  invskip:()=>{inviteDone(); render(); window.scrollTo(0,0);},
+  nudge:d=>sendNudge(d.v),
+  nudgeoff:()=>{nudgesIn=[]; keepY(render);},
+  hf:d=>highFive(d.v),
+  partner:d=>partnerSheet(d.v),
+  unpartner:d=>{const p=(PRT.list||[]).find(x=>x.partner_id===d.v); askConfirm("Remove partner?",`You and ${p&&p.name||"this partner"} won't see each other's training or wins any more. You can invite each other again later.`,"Remove partner",()=>removePartner(d.v),true);},
   signin:()=>signIn(),
   prefscreen:()=>{prefs.screenOn=!prefs.screenOn; try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));}catch(e){} const b=$("[data-act=prefscreen]"); if(b) b.setAttribute("aria-checked",prefs.screenOn); wakeSync();},
   impmove:()=>importMove(),
@@ -2120,7 +2717,8 @@ const ACT={
   equip:d=>{S.user.equip=d.v; resetDraftIfClean(); save(); settingsSheet(); render(); if(draftDirty()) toast("Applies from your next session");},
   replan:()=>{closeSheet(); const u=S.user; ob={step:0,mode:"replan",goal:u.goal,days:u.days,exp:u.exp,equip:u.equip}; render(); window.scrollTo(0,0);},
   demo:()=>askConfirm("Load demo data?","This replaces the sessions in your current block with 3 weeks of made-up training. Use it to look around, then Reset when you're done.","Load demo data",loadDemo),
-  reset:()=>askConfirm("Reset everything?",`This deletes your blocks, sessions and settings${auth?" on this phone and in your account":" on this device"}. It can't be undone.`,"Delete everything",()=>{try{localStorage.removeItem(KEY);}catch(e){} S=fresh(); save(); stopRest(); closeSheet(); ob={step:0,mode:"new",goal:null,days:null,exp:null,equip:null}; render();},true),
+  reset:()=>askConfirm("Reset everything?",`This deletes your blocks, sessions and settings${auth?" on this phone and in your account":" on this device"}. It can't be undone.`,"Delete everything",()=>{try{localStorage.removeItem(KEY);}catch(e){} S=fresh(); save(); stopRest(); closeSheet(); prof=false; ob={step:0,mode:"new",goal:null,days:null,exp:null,equip:null}; render();
+    if(auth&&online()) sb.from("activity").delete().eq("user_id",auth.id).then(()=>{},()=>{});},true),
   nextblock:()=>nextBlock(),
   plannext:()=>{const b=B(); nextEdit=S.nextPlan?JSON.parse(JSON.stringify(S.nextPlan)):{goal:b.goal,days:S.user.days,weeks:GOALS[b.goal].weeks,src:"fresh"};
     nextEdit.src=nextEdit.src||"fresh"; npBlock(nextEdit); planNextSheet();},
@@ -2190,6 +2788,11 @@ document.addEventListener("click",ev=>{
 document.addEventListener("input",ev=>{
   const t=ev.target;
   if(t.id==="nameIn"){S.user.name=t.value.slice(0,40); save(); return;}
+  if(pf&&t.id&&t.id.startsWith("pf_")&&t.id!=="pf_file"){
+    const k=t.id.slice(3);
+    if(k==="username"){ const v=t.value.toLowerCase().replace(/[^a-z0-9_.]/g,"").slice(0,20); if(v!==t.value) t.value=v; pf.username=v; pf.uStatus=""; clearTimeout(ucheckT); ucheckT=setTimeout(pfCheck,450); paintU(); return; }
+    pf[k]=t.value; if(k==="bio"){const c=document.getElementById("pf_bc"); if(c) c.textContent=`${t.value.length} / 150`;} return;
+  }
   if(t.id==="customName"&&custom){custom.name=t.value; return;}
   if(t.dataset&&t.dataset.hf&&histEdit){const x=histEdit[+t.dataset.k]; if(x) x[t.dataset.hf]=t.value; return;}
   if(!t.dataset||!t.dataset.f||!S.draft) return;
@@ -2208,6 +2811,10 @@ document.addEventListener("touchend",ev=>{if(justFocused&&ev.target===justFocuse
 document.addEventListener("change",ev=>{
   const t=ev.target;
   if(t.id==="chartEx"){chartSel.ex=t.value; keepY(render); return;}
+  if(t.id==="pf_file"&&pf&&t.files&&t.files[0]){
+    toJpeg(t.files[0]).then(blob=>{ if(!blob||!pf) return; pf.photo={kind:"upload",blob,url:URL.createObjectURL(blob)}; keepY(renderMakeProfile); },()=>toast("Couldn't read that photo. Try another."));
+    return;
+  }
   if(t.dataset.f!=="w"||!S.draft) return;
   const i=+t.dataset.i, j=+t.dataset.j, x=S.draft.ex[i]; if(!x) return;
   for(let k=j+1;k<x.sets.length;k++){ if(x.sets[k].done) continue; x.sets[k].w=t.value; const el=document.querySelector(`input[data-f="w"][data-i="${i}"][data-j="${k}"]`); if(el) el.value=t.value; }
