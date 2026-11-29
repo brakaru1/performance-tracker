@@ -5,3 +5,5 @@ index-original.html
 .claude/settings.local.json
 # Test-only helper
 .claude/mock-sb.js
+# Design skills (from github.com/nextlevelbuilder/ui-ux-pro-max-skill): kept on this computer, not put online
+.claude/skills/
