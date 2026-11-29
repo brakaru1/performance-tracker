@@ -182,6 +182,29 @@ body[data-view=onboard] .tabbar{display:none}
 .setrow.done input{background:var(--surface-2);border-color:transparent;color:var(--ink-2)}
 .topline{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;color:var(--good)}
 .topline .ico{width:16px;height:16px;stroke-width:2.6}
+/* logbook layout (Today): last time next to today's numbers, folded cards */
+.tday-top{display:flex;flex-direction:column;gap:12px;padding-bottom:16px;margin-bottom:2px;border-bottom:1px solid var(--line)}
+.tday-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2)}
+.tday-top .head h1{font-size:30px;line-height:1.05;letter-spacing:-.02em}
+.tday-phase{display:flex;align-items:center;gap:8px;line-height:1.4}
+.ex-title{border:0;background:none;padding:0;text-align:left;color:inherit;font:inherit;display:flex;flex-direction:column;gap:3px}
+.ex-title h3{font-size:19px}
+.ex .dose{font-size:12.5px;white-space:normal}
+.ex .setrow,.sethead{grid-template-columns:20px 66px minmax(0,1fr) minmax(0,1fr) 52px}
+.ex .setrow.power,.sethead.power{grid-template-columns:20px 66px minmax(0,1fr) 52px}
+.sethead{display:grid;gap:8px;font:500 10.5px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.sethead span:first-child{text-align:center}
+.ex .setrow .last{font:500 12.5px var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.ex .num-in input{padding:0 6px}
+.ex .num-in span{display:none}
+.ex.mini{padding:0}
+.ex-mini{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 14px 12px 16px;border:0;background:none;text-align:left;color:var(--ink);font:inherit;border-radius:var(--r-lg)}
+.ex-mini b{display:block;font-size:16px;font-weight:600}
+.ex-mini small{display:block;margin-top:3px;font:500 12.5px/1.35 var(--mono);color:var(--muted)}
+.ex-mini .cnt{font:500 13px var(--mono);color:var(--muted);flex:none}
+.ex-mini .cnt .ico{width:18px;height:18px;color:var(--good);stroke-width:2.6}
+.ex-mini > .ico{width:16px;height:16px;color:var(--muted);flex:none}
+.ex.mini.complete{background:var(--surface-2);box-shadow:none}
 .ex.complete{border-color:color-mix(in srgb,var(--good) 35%,var(--line))}
 
 /* ---------- rest timer ---------- */
@@ -1356,21 +1379,23 @@ function weekStrip(b){
     return `<button class="${cls.join(" ")}" data-act="calday" data-v="${d}" aria-label="${esc(w+" "+fmtDate(d)+": "+o.name+" ("+o.status+")")}">${head}${o.status==="done"?ico("check","ok"):""}<span class="t">${esc(shortName(o.name))}</span></button>`;}).join("");
   return `<div class="wkstrip" aria-label="This week">${cells}</div>`;
 }
-function weekHeader(b,p){
-  const ph=phaseOf(b,p.week), list=phasesFor(b.weeks);
-  return `<div class="head">
-    <p class="eyebrow"><span class="pill ph-${ph}">${ph} week</span><span class="mono">Week ${Math.min(p.week,b.weeks)} of ${b.weeks}</span></p>
-    <div class="weeks" style="--n:${b.weeks}" aria-hidden="true">${list.map((x,i)=>`<i class="${x}${i+1<p.week?" done":i+1===p.week?" now":""}"></i>`).join("")}</div>
-    <p class="small ink2">${PHASES[ph].line} ${tipBtn(PHASES[ph].tip)}</p></div>`;
+/* Today header (logbook layout): phase + week, session title, this week's calendar strip, then the phase line */
+function weekHeader(b,p,title,sub){
+  const ph=phaseOf(b,p.week), t=today();
+  return `<div class="tday-top">
+    <p class="tday-meta"><span class="pill ph-${ph}">${ph} week</span><span class="mono">Week ${Math.min(p.week,b.weeks)} of ${b.weeks} · ${WD[wdOf(t)]} ${fmtDate(t)}</span></p>
+    ${title?`<div class="head"><h1>${esc(title)}</h1><p class="small muted">${sub}</p></div>`:""}
+    ${weekStrip(b)}
+    <p class="small ink2 tday-phase">${PHASES[ph].line} ${tipBtn(PHASES[ph].tip)}</p></div>`;
 }
 function renderToday(){
   const b=B(); if(!b){setApp(`<div class="card"><h2>No active block</h2><button class="btn primary" data-act="replan">Build a block</button></div>`); return;}
   const p=pos(b);
   if(p.finished){setApp(blockDone(b)); return;}
   const done=blockSessions(b,true), lastS=done[done.length-1];
-  let html=weekHeader(b,p)+weekStrip(b);
   if(lastS&&lastS.date===today()&&!lastS.skipped&&!showNext){
     const d=getDraft();
+    let html=weekHeader(b,p);
     html+=`<section class="card inverse"><p class="eyebrow muted">${ico("check")} Done for today</p><h2>${esc(lastS.dayName)} is in the book.</h2>
       <p class="muted small">${sessionLine(lastS)}</p></section>
       <section class="card"><p class="eyebrow">Next up${(n=>n?` · ${WD[wdOf(n)]} ${fmtDate(n)}`:"")(plan(b).next)}</p><h3>${esc(d.dayName)}</h3>
@@ -1379,9 +1404,9 @@ function renderToday(){
     setApp(html); return;
   }
   const d=getDraft();
-  html+=`<div class="head" style="margin-top:6px"><h1>${esc(d.dayName)}</h1><p class="small muted mono">Session ${p.di+1} of ${p.d} this week · ${d.ex.length} exercises${(n=>n&&n!==today()?` · planned for ${WD[wdOf(n)]}`:"")(plan(b).next)}</p></div>`;
+  let html=weekHeader(b,p,d.dayName,`Session ${p.di+1} of ${p.d} this week · ${d.ex.length} exercises${(n=>n&&n!==today()?` · planned for ${WD[wdOf(n)]}`:"")(plan(b).next)}`);
   if(!S.sessions.length&&!draftDirty()) html+=`<div class="note">${ico("info")}<div><b>How this works:</b> weights and reps are filled in for you. Lift, change the numbers if you need to, and tap ✓. Next time, the app works out what's next and tells you why.</div></div>`;
-  html+=d.ex.map((x,i)=>exCard(x,i)).join("");
+  html+=d.ex.map((x,i)=>exOpen(d,i)?exCard(x,i):exMini(x,i)).join("");
   const left=d.ex.reduce((a,x)=>a+x.sets.filter(s=>!s.done).length,0);
   html+=`<button class="btn primary lg block" data-act="finish">${left===0?"Finish session":`Finish session`}</button>
     <button class="link" data-act="skip">Can't train this one? Skip it</button>`;
@@ -1418,18 +1443,39 @@ function exCard(x,i){
   const icon=x.kind==="up"?"up":x.kind==="down"?"down":x.kind==="new"?"spark":"right";
   const top=hitTop(x), nextW=top&&+x.sets[0].w>0?+x.sets[0].w+incFor(x.key,x.name):null;
   const ph=isBW(x.key)?"BW":"–";
+  const prev=(historyFor(x.key,x.name,1)[0]||{sets:[]}).sets.slice().sort((a,c)=>a.idx-c.idx);
+  const lastOf=j=>{const s=prev[j]; return s?(x.power?String(s.r):`${s.w?kg(s.w):"BW"}×${s.r}`):"–";};
   return `<section class="card ex${top?" complete":""}" id="ex${i}">
-    <div class="ex-head"><div class="grow"><h3>${esc(x.name)}</h3><p class="dose">${dose}</p>${x.orig?`<p class="small muted">Instead of ${esc(exName(x.orig))}, today only</p>`:""}</div>
-      <div class="ex-tags">${x.orig?`<span class="pill today-only">Today only</span>`:tag}${x.sets.some(s=>s.done)?"":`<button class="swap-btn" data-act="tswap" data-i="${i}" aria-label="Swap ${esc(x.name)} for today">Swap</button>`}</div></div>
-    <button class="why k-${x.kind}" data-act="why" data-i="${i}">${ico(icon)}<span>${esc(x.why)}</span><span class="tip" aria-hidden="true">i</span></button>
+    <div class="ex-head"><button class="ex-title grow" data-act="exopen" data-i="${i}" aria-expanded="true"><h3>${esc(x.name)}</h3><p class="dose">${x.main&&!x.power?"Main lift · ":""}${dose}</p>${x.orig?`<p class="small muted">Instead of ${esc(exName(x.orig))}, today only</p>`:""}</button>
+      <div class="ex-tags">${x.orig?`<span class="pill today-only">Today only</span>`:x.power?tag:""}${x.sets.some(s=>s.done)?"":`<button class="swap-btn" data-act="tswap" data-i="${i}" aria-label="Swap ${esc(x.name)} for today">Swap</button>`}</div></div>
     ${warmHTML(x,i)}
-    <div class="sets">${x.sets.map((s,j)=>`<div class="setrow${s.done?" done":""}${x.power?" power":""}">
-      <span class="sn">${j+1}</span>
-      ${x.power?"":`<label class="num-in"><input type="number" inputmode="decimal" step="0.5" min="0" data-f="w" data-i="${i}" data-j="${j}" value="${esc(s.w)}" placeholder="${ph}" aria-label="Set ${j+1} weight in kg"><span>kg</span></label><span class="x">×</span>`}
+    <div class="sets"><div class="sethead${x.power?" power":""}" aria-hidden="true"><span>Set</span><span>Last time</span>${x.power?"":"<span>kg</span>"}<span>Reps</span><span></span></div>
+      ${x.sets.map((s,j)=>`<div class="setrow${s.done?" done":""}${x.power?" power":""}">
+      <span class="sn">${j+1}</span><span class="last" aria-label="Last time, set ${j+1}: ${lastOf(j)}">${lastOf(j)}</span>
+      ${x.power?"":`<label class="num-in"><input type="number" inputmode="decimal" step="0.5" min="0" data-f="w" data-i="${i}" data-j="${j}" value="${esc(s.w)}" placeholder="${ph}" aria-label="Set ${j+1} weight in kg"><span>kg</span></label>`}
       <label class="num-in"><input type="number" inputmode="numeric" min="0" data-f="r" data-i="${i}" data-j="${j}" value="${esc(s.r)}" placeholder="0" aria-label="Set ${j+1} reps"><span>reps</span></label>
       <button class="tick" data-act="tick" data-i="${i}" data-j="${j}" aria-pressed="${s.done}" aria-label="${s.done?"Undo":"Log"} set ${j+1}">${ico("check")}</button></div>`).join("")}</div>
+    <button class="why k-${x.kind}" data-act="why" data-i="${i}">${ico(icon)}<span>${esc(x.why)}</span><span class="tip" aria-hidden="true">i</span></button>
     ${top?`<p class="topline">${ico("check")} Every set at ${x.hi}. ${nextW?`Next time: ${kg(nextW)} kg.`:"Next time: make it harder."}</p>`:""}
   </section>`;
+}
+/* Which exercise cards are open: the one you're on (first not finished) and any half-done ones.
+   Finished and not-yet-started ones fold to one line. Tapping a card's title overrides it (x.open, draft only). */
+function exOpen(d,i){
+  const x=d.ex[i]; if(x.open!=null) return x.open;
+  if(x.sets.every(s=>s.done)) return false;
+  if(x.sets.some(s=>s.done)) return true;
+  return i===d.ex.findIndex(y=>!y.sets.every(s=>s.done));
+}
+function exMini(x,i){
+  const n=x.sets.filter(s=>s.done).length, all=n===x.sets.length, w=+(x.sets[0]&&x.sets[0].w)||0;
+  const top=hitTop(x), nextW=top&&w>0?w+incFor(x.key,x.name):null;
+  const prev=(historyFor(x.key,x.name,1)[0]||{sets:[]}).sets.slice().sort((a,c)=>a.idx-c.idx);
+  const last=prev.length&&prev.every(s=>(s.w||0)===w)?prev.map(s=>s.r).join(", ")+" reps":x.last;   // same weight as today: just the reps
+  const sub=all?(top?(nextW?`Done · next time ${kg(nextW)} kg`:"Done · next time make it harder"):"Done")
+    :`${x.sets.length} × ${x.lo}–${x.hi}${w?` · ${kg(w)} kg`:isBW(x.key)?" · bodyweight":""}${last?` · last ${last}`:""}`;
+  return `<section class="card ex mini${all?" complete":""}" id="ex${i}"><button class="ex-mini" data-act="exopen" data-i="${i}" aria-expanded="false">
+    <span class="grow"><b>${esc(x.name)}</b><small>${esc(sub)}</small></span><span class="cnt">${all?ico("check"):`${n}/${x.sets.length}`}</span>${ico("right")}</button></section>`;
 }
 function sessionLine(s){
   const sets=setsOf(s.id), vol=sets.reduce((a,x)=>a+x.w*x.r,0), mins=s.startedAt?Math.max(1,Math.round((s.finishedAt-s.startedAt)/60000)):null;
@@ -2062,6 +2108,7 @@ const ACT={
   histdel:d=>{if(histEdit.length<=1){toast("A session needs at least one set. Use Delete this session instead."); return;} histEdit.splice(+d.k,1); keepY(render);},
   histadd:d=>{const src=histEdit[+d.k]; histEdit.splice(+d.k+1,0,{...src,id:uid()}); keepY(render);},
   histdelsess:()=>histDeleteSession(),
+  exopen:d=>{const dr=S.draft; if(!dr||!dr.ex[+d.i]) return; dr.ex[+d.i].open=!exOpen(dr,+d.i); save(); const y=window.scrollY; renderToday(); window.scrollTo(0,y);},
   wuopen:d=>{const x=S.draft&&S.draft.ex[+d.i]; if(!x) return; x.wuOpen=!x.wuOpen; save(); const y=window.scrollY; renderToday(); window.scrollTo(0,y);},
   wutick:d=>{const x=S.draft&&S.draft.ex[+d.i]; if(!x) return; const W=+x.sets[0].w, k=+d.k;
     if(x.wuW!==W){x.wuW=W; x.wuDone=[];} x.wuDone[k]=!x.wuDone[k]; save(); const y=window.scrollY; renderToday(); window.scrollTo(0,y);},
