@@ -2475,10 +2475,16 @@ function partnerWeek(p){
   return {days,done,plan,streak,missed:days.some(x=>x.st==="miss")};
 }
 const agoTxt=iso=>{const s=(Date.now()-Date.parse(iso))/1000; if(s<3600) return Math.max(1,Math.round(s/60))+"m"; if(s<86400) return Math.round(s/3600)+"h"; const d=Math.round(s/86400); return d===1?"yesterday":d+"d";};
-async function loadPartners(force){
-  if(!canSocial()||!online()){PRT.err=online()?null:"offline"; return;}
-  if(PRT.loading) return; if(!force&&PRT.list&&Date.now()-socAt<30000) return;
+// one load at a time: a second call while loading gets the same promise back, so nothing re-draws until the data is in
+function loadPartners(force){
+  if(PRT.p) return PRT.p;
+  if(!canSocial()||!online()){PRT.err=online()?null:"offline"; return Promise.resolve();}
+  if(!force&&PRT.list&&Date.now()-socAt<30000) return Promise.resolve();
   PRT.loading=true; PRT.err=null;
+  PRT.p=partnersFetch().finally(()=>{PRT.loading=false; PRT.p=null;});
+  return PRT.p;
+}
+async function partnersFetch(){
   try{
     const [l,f,i,n]=await Promise.all([
       sb.rpc("list_partners"),
@@ -2493,7 +2499,6 @@ async function loadPartners(force){
     SOC.nPartners=PRT.list.length; SOC.names={}; PRT.list.forEach(p=>{SOC.names[p.partner_id]={name:p.name,avatar_path:p.avatar_path};}); socSave();
     socAt=Date.now();
   }catch(e){ PRT.err=navigator.onLine?errMsg(e):"offline"; }
-  PRT.loading=false;
 }
 // nudges you've received and not seen yet: shown once on Today, then marked seen
 async function loadNudges(){
@@ -2523,7 +2528,10 @@ function renderPartners(){
     <button class="btn primary block" data-act="pfedit" ${online()?"":"disabled"}>Make your profile</button>${online()?"":`<p class="small muted">Connect to the internet to make your profile.</p>`}</section>`); return;}
   if(!SOC.me.is_adult){setApp(h+`<section class="card"><h3>Partners are for adults</h3><p class="ink2">If you're 18 or older, edit your profile and tick the box.</p><button class="btn block" data-act="pfedit">Edit profile</button></section>`); return;}
   if(!online()||PRT.err==="offline"){setApp(h+`<div class="note">${ico("info")}<div><b>Connect to see your partners.</b> Your training still logs and syncs when you're back online.</div></div>`); return;}
-  if(!PRT.list){setApp(h+`<p class="muted">Loading your partners…</p>`); loadPartners().then(()=>{if(tab==="partners"&&!prof) keepY(render);}); return;}
+  if(!PRT.list&&PRT.err){setApp(h+`<div class="note">${ico("info")}<div><b>Couldn't load your partners.</b> ${esc(PRT.err)}</div></div><button class="btn block" data-act="ptretry">Try again</button>`); return;}
+  if(!PRT.list){setApp(h+`<p class="muted">Loading your partners…</p>`);
+    if(!PRT.p) loadPartners().then(()=>{if(tab==="partners"&&!prof) keepY(render);});   // already loading: whoever started it re-draws when it's done
+    return;}
   if(PRT.err) h+=`<div class="note">${ico("info")}<div>${esc(PRT.err)}</div></div>`;
   if(!PRT.list.length) h+=`<section class="card inverse"><h3>Train with a friend</h3><p class="muted">Invite someone you train with. You'll see each other's week, high-five new bests, and can nudge each other when a day gets missed.</p>
     <button class="btn block" data-act="invite">${ico("plus")} Invite a training partner</button></section>`;
@@ -2743,6 +2751,7 @@ function nextBlock(){
    EVENTS
    ===================================================================== */
 const ACT={
+  ptretry:()=>{PRT.err=null; loadPartners(true).then(()=>{if(tab==="partners"&&!prof) keepY(render);}); render();},
   tab:d=>{tab=d.v; showNext=false; hist=null; histEdit=null; prof=false; if(d.v==="partners") loadPartners(true).then(()=>{if(tab==="partners"&&!prof) keepY(render);}); render(); window.scrollTo(0,0);},
   ob:d=>obPick(d.f,d.v),
   obback:()=>{ob.step=Math.max(0,ob.step-1); render();},
