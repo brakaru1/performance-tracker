@@ -132,6 +132,11 @@ body[data-view=onboard] .tabbar{display:none}
 .welcome ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .welcome li{display:flex;gap:10px;align-items:flex-start;color:var(--ink-2)}
 .welcome li .ico{flex:none;width:18px;height:18px;margin-top:3px;color:var(--good)}
+.welcome.signin{gap:16px;min-height:calc(100dvh - 150px);padding-top:8px}
+.signin .hero{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.signin h1{font-size:clamp(44px,13vw,60px);line-height:1.02;letter-spacing:-.035em;margin:0;text-wrap:balance}
+.signin .lede{font-size:18px;line-height:1.45;color:var(--ink-2);margin:0;max-width:30ch}
+.signin .fine{text-align:center;margin:0}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:12px}
 .gbtn svg{width:20px;height:20px;background:#fff;border-radius:50%;padding:2px;box-sizing:content-box}
 .fine{font-size:13px;color:var(--muted);text-align:center}
@@ -1420,15 +1425,12 @@ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==
 
 function renderWelcome(){
   document.body.dataset.view="onboard"; renderTop(true); $("#tabbar").innerHTML="";
-  setApp(`<div class="welcome">
-    <div class="head"><p class="eyebrow">Free lift tracker</p><h1>Every session tells you exactly what to lift, and why.</h1>
-      <p class="lede">Follow it for a block and you'll see the results, and understand how you got them.</p></div>
-    <ul><li>${ico("check")}<span>A plan built from four quick questions</span></li>
-      <li>${ico("check")}<span>Weights go up when you're ready, with the reason in one line</span></li>
-      <li>${ico("check")}<span>Works at the gym, even without signal</span></li></ul>
-    ${inviteTok?`<div class="note">${ico("partners")}<div><b>You've been invited to train together.</b> Sign in and you'll see the invite.</div></div>`:""}
-    <button class="btn primary lg block gbtn" data-act="signin">${GOOGLE_G}Continue with Google</button>
+  setApp(`<div class="welcome signin">
+    <div class="hero"><h1>Know exactly what to lift.</h1>
+      <p class="lede">A free plan that sets your weights every session, and tells you why.</p></div>
+    ${inviteTok?`<div class="note">${ico("partners")}<div><b>You've been invited to train together.</b> Sign in to see it.</div></div>`:""}
     ${window.supabase?"":`<div class="note">${ico("info")}<div>Connect to the internet to sign in. After that, the app works offline.</div></div>`}
+    <button class="btn primary lg block gbtn" data-act="signin">${GOOGLE_G}Continue with Google</button>
     <p class="fine">By continuing you agree to the <a href="privacy.html">privacy notice</a>.</p>
   </div>`);
 }
