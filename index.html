@@ -1942,7 +1942,7 @@ function renderOnboard(){
   if(ob.mode==="new"&&ob.step===0&&!prefs.cvAsked){   // asked once, before the questions; Training settings can change it later
     const opt=(v,label,sub,big)=>`<button class="choice" data-act="cvpick" data-v="${v?1:0}"><span class="grow"><b${big?' style="font-size:22px"':""}>${label}</b><small${big?' style="font-size:18px"':""}>${sub}</small></span><span class="radio">${ico("check")}</span></button>`;
     setApp(`<div class="head"><h1>How should the app look?</h1><p class="lede">You can change this any time in Settings.</p></div>
-      <div class="stack">${opt(false,"Standard","More on each screen")}${opt(true,"Clear view","Bigger text and buttons. One exercise at a time.",true)}</div>`);
+      <div class="stack">${opt(false,"Standard","More detail, charts and the training science behind each number.")}${opt(true,"Clear view","Bigger text, plain words, one exercise at a time. Easiest if phones and apps aren't your thing.",true)}</div>`);
     return;
   }
   const st=ob.step, steps=`<div class="ob-steps">${[0,1,2,3].map(i=>`<i class="${i<st?"done":i===st?"now":""}"></i>`).join("")}</div>`;
@@ -3198,7 +3198,7 @@ function settingsSheet(){
     <div class="sec"><p class="label">Where you train</p>${Object.entries(EQUIP).map(([k,x])=>`<button class="choice sm${u.equip===k?" on":""}" data-act="equip" data-v="${k}" aria-pressed="${u.equip===k}"><span class="grow"><b>${esc(x.label)}</b></span><span class="radio">${ico("check")}</span></button>`).join("")}</div>
     <div class="sec"><p class="label">Appearance</p><div class="gchips theme-pick">${[["auto","Auto"],["light","Light"],["dark","Dark"]].map(([k,l])=>`<button class="${(prefs.theme||"auto")===k?"on":""}" data-act="theme" data-v="${k}" aria-pressed="${(prefs.theme||"auto")===k}">${l}</button>`).join("")}</div>
       <p class="small muted">Auto follows your phone's light or dark setting.</p>
-      <button class="choice sm" data-act="prefclear" role="switch" aria-checked="${!!prefs.clear}"><span class="grow"><b>Clear view</b><small>Bigger text and buttons, one exercise at a time, plain words.</small></span><span class="switch"></span></button>
+      <button class="choice sm" data-act="prefclear" role="switch" aria-checked="${!!prefs.clear}"><span class="grow"><b>Clear view</b><small>Bigger text, plain words, one exercise at a time.</small></span><span class="switch"></span></button>
       ${prefs.clear?`<div class="gchips theme-pick" role="group" aria-label="Text size">${[["l","Large text"],["xl","Extra large"]].map(([k,l])=>`<button class="${(prefs.cvxl?"xl":"l")===k?"on":""}" data-act="prefsize" data-v="${k}" aria-pressed="${(prefs.cvxl?"xl":"l")===k}">${l}</button>`).join("")}</div>`:""}</div>
     <div class="sec"><p class="label">Settings</p>
       <button class="choice sm" data-act="prefscreen" role="switch" aria-checked="${canWake&&prefs.screenOn}" ${canWake?"":"disabled"}><span class="grow"><b>Keep screen on during sessions</b><small>${canWake?"Your phone won't lock while you train, so the rest timer stays in view. Uses a little more battery.":"This phone or browser can't do this yet."}</small></span><span class="switch"></span></button></div>
