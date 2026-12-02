@@ -549,6 +549,20 @@ body.cv-ex .restbar{display:none}
 .cv-lifts .ln{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:var(--u);line-height:1.4;font-variant-numeric:tabular-nums}
 .cv-lifts .ln .up{font-weight:600}
 .cv .stat .k,.cv .stat .d{font-size:var(--u)} .cv .chips button,.cv .legend-row{font-size:var(--u)}
+/* Clear view: Partners + Profile */
+.cv-who{display:flex;align-items:center;gap:14px;width:100%;padding:0;border:0;background:none;text-align:left;color:var(--ink)}
+.cv-who b{display:block;font-size:calc(var(--u)*1.15)} .cv-who small{display:block;font-size:var(--u);color:var(--ink-2)}
+.cv-big{font:600 calc(var(--u)*1.3)/1.2 var(--mono)}
+.cv .pdays>span{font-size:calc(var(--u)*.8);color:var(--ink-2)} .cv .pdays i{width:36px;height:36px;border-radius:18px;font-size:var(--u)}
+.cv .pkey{font-size:var(--u);color:var(--ink-2)} .cv .pkey i{width:16px;height:16px}
+.cv-post{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--line)}
+.cv-post .row{gap:12px} .cv-post p{font-size:var(--u)}
+.cv .nudge b{font-size:var(--u)} .cv .nudge span{font-size:var(--u);opacity:.85}
+.cv-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cv-stats div{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--line)}
+.cv-stats b{font:600 calc(var(--u)*1.7)/1 var(--mono)} .cv-stats span{font-size:var(--u);color:var(--ink-2);line-height:1.3}
+.cv .prof-head h1{font-size:calc(var(--u)*1.75)} .cv .sync-st{font-size:var(--u)}
+.cv-list .choice{min-height:72px}
 </style>
 </head>
 <body>
@@ -1471,6 +1485,57 @@ function cvProgress(){
   const nS=S.sessions.length;
   if(nS) html+=`<button class="choice" data-act="history"><span class="grow"><b>Past sessions</b><small>See every set, or fix a mistake</small></span>${ico("right")}</button>`;
   return html;
+}
+
+
+/* ---------- Clear view: Partners + Profile ---------- */
+const DAYW=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+function cvPartners(){
+  let h=`<div class="head"><h1>Partners</h1><p class="ink2">Train together. See each other's week.</p></div>`;
+  if(PRT.err) h+=`<div class="note">${ico("info")}<div>${esc(PRT.err)}</div></div>`;
+  if(!PRT.list.length) h+=`<section class="card"><h2>Train with a friend</h2><p>Invite someone you train with. You'll see each other's week and can cheer each other on.</p></section>`;
+  PRT.list.forEach(p=>{
+    const w=partnerWeek(p), nm=p.name||"Partner";
+    const said=w?(()=>{const ok=w.days.filter(x=>x.st==="ok").map(x=>DAYW[w.days.indexOf(x)]), miss=w.days.filter(x=>x.st==="miss").map(x=>DAYW[w.days.indexOf(x)]);
+      return [ok.length?`Trained ${andList(ok)}.`:"No sessions yet this week.",miss.length?`Missed ${andList(miss)}.`:""].filter(Boolean).join(" ");})():"";
+    h+=`<section class="card"><button class="cv-who" data-act="partner" data-v="${esc(p.partner_id)}">${avatar(p.avatar_path,nm,56)}<span class="grow"><b>${esc(nm)}</b>${p.goal&&GOALS[p.goal]?`<small>${esc(GOALS[p.goal].label)}</small>`:""}</span>${ico("right")}</button>
+      ${w?`<p class="cv-big">${w.done} of ${w.plan} <span style="font:600 var(--u) var(--font);color:var(--ink-2)">sessions this week</span></p>
+        <div class="pdays" aria-hidden="true">${w.days.map(x=>`<span class="${x.d===today()?"now":""}">${x.l}<i class="${x.st}">${x.st==="ok"?ico("check"):x.st==="rest"?"–":""}</i></span>`).join("")}</div>
+        <p class="ink2">${esc(said)}${w.streak>=1?` ${w.streak} full week${w.streak>1?"s":""} in a row.`:""}</p>
+        ${w.missed?(PRT.nudged[p.partner_id]?`<p class="ink2 center">Nudged today</p>`:`<button class="cv-sec" data-act="nudge" data-v="${esc(p.partner_id)}">Send ${esc(nm)} a nudge 💪</button>`):""}`
+        :`<p class="ink2">${esc(nm)} keeps their training private.</p>`}</section>`;
+  });
+  if(PRT.list.length) h+=`<p class="pkey"><span><i class="ok"></i>Done</span><span><i class="miss"></i>Missed</span><span><i class="plan"></i>Planned</span><span>– Rest</span></p>`;
+  h+=`<h2>Wins</h2>`;
+  h+=PRT.feed&&PRT.feed.length?PRT.feed.slice(0,20).map(a=>{
+    const me=a.user_id===auth.id, who=me?{name:"You",avatar_path:SOC.me&&SOC.me.avatar_path}:(SOC.names&&SOC.names[a.user_id])||{name:"Partner"}, P=a.payload||{};
+    const what=a.kind==="session"?`finished ${esc(P.name||"a session")}`:a.kind==="pr"?`new best: ${esc(P.exercise||"")} <b class="mono">${esc(P.from||"")} → ${esc(P.to||"")}</b>`
+      :a.kind==="block_done"?`finished a ${P.weeks||""}-week block`:a.kind==="streak"?`${P.weeks||"?"} full weeks in a row`:"";
+    return `<article class="cv-post"><div class="row">${avatar(who.avatar_path,me?((S.user&&S.user.name)||"Y"):who.name,44)}<p class="grow"><b>${esc(who.name)}</b> ${what}</p></div>
+      ${me?(a.hf?`<p class="ink2">🙌 ${a.hf} high-five${a.hf>1?"s":""}</p>`:""):`<button class="cv-sec" data-act="hf" data-v="${esc(a.id)}" aria-pressed="${a.mine}">🙌 ${a.mine?"High-fived":"High-five"}${a.hf?` · ${a.hf}`:""}</button>`}</article>`;}).join("")
+    :`<p class="ink2">Nothing yet. When you or a partner finish a session, it shows here.</p>`;
+  if(PRT.invites&&PRT.invites.length) h+=`<h2>Invites you've sent</h2>${PRT.invites.map(i=>`<div class="row between"><span>Ends ${fmtDate(i.expires_at.slice(0,10))}</span><button class="cv-link" data-act="invcancel" data-v="${esc(i.token)}">Cancel invite</button></div>`).join("")}`;
+  h+=`<button class="cv-main" data-act="invite">${ico("plus")}Invite a partner</button>`;
+  return h;
+}
+function cvProfile(){
+  const m=SOC.me||{}, u=S.user||{}, b=B(), st=weekStreaks(), nm=u.name||(auth&&auth.name)||"";
+  const done=S.blocks.filter(x=>x.status==="done").length, logged=S.sessions.filter(s=>!s.skipped).length, prs=prsThisBlock(b);
+  const sw=(id,on,tl,sub,dis)=>`<button class="choice" data-act="profsw" data-v="${id}" role="switch" aria-checked="${on}" ${dis?"disabled":""}><span class="grow"><b>${tl}</b><small>${sub}</small></span><span class="switch"></span></button>`;
+  const go=(act,tl,sub,cls)=>`<button class="choice${cls?" "+cls:""}" data-act="${act}"><span class="grow"><b>${tl}</b>${sub?`<small>${sub}</small>`:""}</span>${ico("right")}</button>`;
+  return `<div class="cv-top"><button class="cv-back" data-act="profback">${ico("left")}Back</button></div>
+    <div class="prof-head">${avatar(m.avatar_path,nm,104,"big")}<h1>${esc(nm||"You")}</h1>${m.username?`<p class="ink2">@${esc(m.username)}</p>`:""}${u.goal?`<p class="ink2">${esc(GOALS[u.goal].label)}${m.sport?` · ${esc(m.sport)}`:""}</p>`:""}</div>
+    <div class="cv-stats"><div><b>${logged}</b><span>Sessions done</span></div><div><b>${done}</b><span>Blocks finished</span></div>
+      <div><b>${st.best||0}</b><span>Best run of full weeks</span></div><div><b>${prs}</b><span>New bests this block</span></div></div>
+    <div class="cv-list">
+      ${go("trainset","Training settings","Goal, days, equipment, Clear view")}
+      ${go("pfedit",meDone()?"Edit profile":"Make your profile",meDone()?"Photo, name, bio":"So partners know it's you")}
+      ${meDone()?sw("share_training",m.share_training,"Share my training","Partners see which days you train",!m.is_adult)+sw("share_prs",m.share_prs,"Share my wins","Partners see your new bests",!m.is_adult):""}
+    </div>
+    ${auth?`<p class="ink2">Signed in as ${esc(auth.email||auth.name||"you")}</p><p class="sync-st" id="syncSt" role="status">${syncHTML()}</p>`:""}
+    <button class="cv-sec" data-act="signout">Sign out</button>
+    <button class="cv-sec" data-act="reset" style="color:var(--bad)">Reset everything</button>
+    <p class="ink2 center"><a href="privacy.html" style="color:var(--ink)">Privacy notice</a></p>`;
 }
 
 /* =====================================================================
@@ -2755,6 +2820,7 @@ function prsThisBlock(b){
   return n;
 }
 function renderProfile(){
+  if(prefs.clear){setApp(cvProfile()); loadAvatars(); return;}
   const m=SOC.me||{}, u=S.user||{}, b=B(), st=weekStreaks(), nm=u.name||(auth&&auth.name)||"";
   const done=S.blocks.filter(x=>x.status==="done").length, logged=S.sessions.filter(s=>!s.skipped).length, prs=prsThisBlock(b);
   const badge=(ic,cls,v,l)=>`<div class="badge"><span class="bi ${cls}">${ico(ic)}</span><b>${v}</b><span>${l}</span></div>`;
@@ -2861,6 +2927,7 @@ function renderPartners(){
   if(!PRT.list){setApp(h+`<p class="muted">Loading your partners…</p>`);
     if(!PRT.p) loadPartners().then(()=>{if(tab==="partners"&&!prof) keepY(render);});   // already loading: whoever started it re-draws when it's done
     return;}
+  if(prefs.clear){setApp(cvPartners()); loadAvatars(); return;}
   if(PRT.err) h+=`<div class="note">${ico("info")}<div>${esc(PRT.err)}</div></div>`;
   if(!PRT.list.length) h+=`<section class="card inverse"><h3>Train with a friend</h3><p class="muted">Invite someone you train with. You'll see each other's week, high-five new bests, and can nudge each other when a day gets missed.</p>
     <button class="btn block" data-act="invite">${ico("plus")} Invite a training partner</button></section>`;
