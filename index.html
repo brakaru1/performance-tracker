@@ -1981,17 +1981,18 @@ function renderOverview(b){
   const g=GOALS[b.goal], list=phasesFor(b.weeks), n=b.days.length, ok=pickDays.length===n, sel=pickDays.slice().sort((a,c)=>a-c);
   const pushW=list.filter(x=>x==="Push").length, buildW=list.filter(x=>x==="Build").length;
   let html=`<div class="head"><p class="eyebrow">Your plan is ready</p><h1>Here's your block</h1>
-    <p class="lede">Have a look before you start. Change anything you like, or go with it as it is.</p></div>
+    <p class="lede">Change anything, or start as it is.</p></div>
   <section class="card">
-    <div><p class="label">${esc(g.label)} · ${esc(b.split)}</p><p class="small ink2">${b.weeks} weeks, ${n} sessions a week. ${buildW} Build week${buildW>1?"s":""} to get stronger, ${pushW} Push week${pushW>1?"s":""} to go a little harder, then 1 Deload week to recover. ${tipBtn("periodisation")}</p></div>
+    <div><p class="label">${esc(g.label)} · ${esc(b.split)}</p><p class="small ink2">${b.weeks} weeks · ${n} days a week ${tipBtn("periodisation")}</p>
+      <p class="small ink2">${(()=>{const pw=list.map((x,i)=>x==="Push"?i+1:0).filter(Boolean); return `${buildW>1?`Weeks 1–${buildW}`:"Week 1"}: build · Week${pw.length>1?"s":""} ${pw.join("–")}: hardest · Week ${b.weeks}: easy`;})()}</p></div>
     <div class="wk" style="--n:${b.weeks}">${list.map((x,i)=>`<div><i class="${x}"></i><b>${i+1}</b></div>`).join("")}</div>
     <div class="field-row" style="border-top:1px solid var(--line);padding-top:12px"><div><b>Block length</b><p class="small muted">Recommended: ${g.weeks} weeks ${tipBtn("blocklen")}</p></div>
       <div class="stepper"><button data-act="weeks" data-v="-1" ${b.weeks<=3?"disabled":""} aria-label="Shorter">−</button><span>${b.weeks}</span><button data-act="weeks" data-v="1" ${b.weeks>=12?"disabled":""} aria-label="Longer">+</button></div></div>
   </section>
-  ${S.user.days===1?`<div class="note">${ico("info")}<div><b>One day a week works.</b> This full-body session trains every muscle once a week, and you'll still get stronger. If you can ever add a second day, each muscle gets trained twice, which tends to work a bit better. ${tipBtn("frequency")}</div></div>`
-    :S.user.days>=7?`<div class="note">${ico("info")}<div><b>6 lifting days + 1 rest day.</b> Your muscles rebuild on the days you don't lift, so we've planned one full rest day. Use it for a walk, stretching or sport. ${tipBtn("recovery")}</div></div>`:""}
+  ${S.user.days===1?`<div class="note">${ico("info")}<div><b>1 day a week works.</b> Add a 2nd day when you can for faster progress. ${tipBtn("frequency")}</div></div>`
+    :S.user.days>=7?`<div class="note">${ico("info")}<div><b>6 lifting days + 1 rest day.</b> Muscles rebuild on the day off. ${tipBtn("recovery")}</div></div>`:""}
   <section class="card">
-    <div><h3>Which days will you train?</h3><p class="small ink2">Pick ${n}. It's only a plan: miss a day and your next session just moves to the next one.</p></div>
+    <div><h3>Which days will you train?</h3><p class="small ink2">Pick ${n}. Miss one? The plan just moves on.</p></div>
     ${dayPicker(pickDays)}
     <p class="small mono ${ok?"muted":"ink2"}">${ok?sel.map(i=>WD[i]).join(" · "):`${pickDays.length} of ${n} picked`}</p>
   </section>
@@ -1999,7 +2000,7 @@ function renderOverview(b){
   html+=b.days.map((d,di)=>`<section class="card"><div class="row between"><h3>${esc(d.name)}</h3>${ok?`<span class="pill">${WD[sel[di]]}</span>`:""}</div>
     <ul class="exlist">${d.ex.map((e,ei)=>`<li><button data-act="editex" data-d="${di}" data-e="${ei}"><span class="n"><span>${esc(exName(e.key))}</span><small class="mono">${e.sets} × ${e.lo}–${e.hi}${e.main?" · main lift":e.power?" · power":""}</small></span>${ico("right")}</button></li>`).join("")}</ul>
     <button class="add-ex" data-act="addex" data-d="${di}">+ Add an exercise</button></section>`).join("");
-  html+=`<p class="small muted center">Tap an exercise to swap, remove or change it. You can change all of this later in the Block tab.</p>
+  html+=`<p class="small muted center">Tap an exercise to change it. You can edit all of this later.</p>
     <button class="btn primary lg block" data-act="startblock" ${ok?"":"disabled"}>${ok?"Start week 1":`Pick ${n} training days to start`}</button>
     <button class="btn block" data-act="obredo">${ico("left")} Change my answers</button>`;
   setApp(html);
