@@ -272,10 +272,11 @@ body.resting .toast{bottom:calc(var(--tabh) + 90px + env(safe-area-inset-bottom,
 .dpick button small{font:500 11px var(--mono);opacity:.65}
 .dpick button:disabled{opacity:.35}
 .dpick button.on:disabled{opacity:1}
-.cal{display:flex;flex-direction:column;gap:4px}
+.cal{display:flex;flex-direction:column;gap:3px}
+.cal-more{margin-top:2px}
 .cal-dow,.cal-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .cal-dow span{font:600 11px var(--font);color:var(--muted);text-align:center;letter-spacing:.04em}
-.cal-c{position:relative;min-height:50px;min-width:0;display:flex;flex-direction:column;gap:2px;padding:5px 4px;border:0;border-radius:8px;background:transparent;color:var(--ink);text-align:left;font:inherit}
+.cal-c{position:relative;min-height:40px;min-width:0;display:flex;flex-direction:column;gap:2px;padding:5px 4px;border:0;border-radius:8px;background:transparent;color:var(--ink);text-align:left;font:inherit}
 .cal-c .dn{font:500 11px/1 var(--mono);color:var(--muted)}
 .cal-c.past .dn{opacity:.55}
 .cal-c .t{margin-top:auto;font-size:10.5px;font-weight:600;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1002,11 +1003,13 @@ function planNextSheet(){
 let nextEdit=null;
 let editTgt=null;   // "next" while editing the planned block's exercises, otherwise the current block
 const EB=()=>editTgt==="next"?(nextEdit&&npBlock(nextEdit)):B();
+let calMore=false;   // Block calendar: false = this block only; true = also the next block and the months after
 function calendarHTML(b){
-  const pl=plan(b), t=today(), nx=nextBlockPlan(b,pl);
-  const start=mondayOf(pl.first), last=nx?nx.last:pl.last, end=addDays(last,6-wdOf(last));
+  const pl=plan(b), t=today(), nx=nextBlockPlan(b,pl), endW=d=>addDays(d,6-wdOf(d));
+  const start=mondayOf(pl.first), end=!calMore?endW(pl.last):nx?addDays(endW(nx.last),28):addDays(endW(pl.last),56);
   let rows="", d=start, guard=0;
   while(d<=end&&guard++<160){   // at most ~3 years of weeks: a bad date can never freeze the page
+    if(calMore&&!nx&&d===addDays(endW(pl.last),1)) rows+=`<div class="cal-sep"><span><b>After this block</b> · nothing planned yet</span><button class="btn sm" data-act="plannext">Plan it</button></div>`;
     if(nx&&d===nx.start) rows+=`<div class="cal-sep"><span><b>Next: ${esc(GOALS[nx.np.goal].label)}</b> · ${nx.np.weeks} weeks · ${nx.n} days a week</span><button class="btn sm" data-act="plannext">Edit</button></div>`;
     let cells="";
     for(let i=0;i<7;i++,d=addDays(d,1)){
@@ -1023,6 +1026,7 @@ function calendarHTML(b){
     rows+=`<div class="cal-row">${cells}</div>`;
   }
   return `<div class="cal" id="cal"><div class="cal-dow">${WD.map(w=>`<span>${w[0]}</span>`).join("")}</div>${rows}</div>
+    <button class="btn sm block cal-more" data-act="calmore" aria-expanded="${calMore}">${calMore?"Show this block only":nx?`Show next block (${esc(GOALS[nx.np.goal].label)}) and after`:"Show the next 2 months"}</button>
     <div class="cal-key"><span><i class="done"></i>Done</span><span><i></i>Build</span><span><i class="Push"></i>Push</span><span><i class="Deload"></i>Deload</span></div>`;
 }
 function dayPicker(sel){return `<div class="dpick" role="group" aria-label="Training days">${WD.map((w,i)=>`<button class="${sel.includes(i)?"on":""}" data-act="pickday" data-v="${i}" aria-pressed="${sel.includes(i)}">${w}</button>`).join("")}</div>`;}
@@ -3405,6 +3409,7 @@ const ACT={
       try{localStorage.setItem("pt_v05_aside",JSON.stringify(S));}catch(e){}
       S=fresh(); Object.keys(EX).forEach(k=>{if(EX[k].custom) delete EX[k];}); stopRest();
       ob={step:0,mode:"new",goal:null,days:null,exp:null,equip:null}; SY=syFresh(); sySave(); socReset(); save(); setGuest(true); render(); window.scrollTo(0,0);});},
+  calmore:()=>{calMore=!calMore; keepY(render);},
   ok:()=>{const f=pendingOk; pendingOk=null; closeSheet(); f&&f();},
 };
 document.addEventListener("click",ev=>{
