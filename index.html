@@ -564,9 +564,6 @@ body.cv-ex .restbar{display:none}
 .cv .prof-head h1{font-size:calc(var(--u)*1.75)} .cv .sync-st{font-size:var(--u)}
 .cv-list .choice{min-height:72px}
 /* Clear view: sign-in, questions, overview, past sessions, forms, sheets */
-.cv-big-toggle{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 18px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--ink);font-size:17px;font-weight:600;align-self:center}
-.cv-big-toggle .aa{font:700 15px/1 var(--font)} .cv-big-toggle .aa b{font-size:21px}
-.cv .cv-big-toggle{font-size:var(--u)}
 .cv .welcome .lede,.cv .fine,.cv .lede{font-size:var(--u)} .cv .signin h1{font-size:calc(var(--u)*2.4)}
 .cv .ob-steps i{height:6px}
 .cv .big-seg button b{font-size:calc(var(--u)*1.4)} .cv .big-seg button span{font-size:var(--u)}
@@ -1561,7 +1558,6 @@ function cvProfile(){
 
 
 /* ---------- Clear view: the rest (questions, overview, past sessions) ---------- */
-const cvToggleBtn=()=>`<button class="cv-big-toggle" data-act="cvtoggle" aria-pressed="${!!prefs.clear}"><span class="aa" aria-hidden="true">A<b>A</b></span>${prefs.clear?"Use standard size":"Bigger text (Clear view)"}</button>`;
 const CV_GOAL={strength:"Lift heavier",hypertrophy:"Bigger, stronger muscles",athletic:"Faster and stronger for your sport",general:"Feel fitter and healthier",fatloss:"Lose fat, keep your strength"};
 function cvOverview(b){
   const list=phasesFor(b.weeks), n=b.days.length, ok=pickDays.length===n, sel=pickDays.slice().sort((a,c)=>a-c);
@@ -1899,7 +1895,6 @@ function renderWelcome(){
       <p class="lede">A free plan that sets your weights every session, and tells you why.</p></div>
     ${inviteTok?`<div class="note">${ico("partners")}<div><b>You've been invited to train together.</b> Sign in to see it.</div></div>`:""}
     ${window.supabase?"":`<div class="note">${ico("info")}<div>Connect to the internet to sign in. After that, the app works offline.</div></div>`}
-    ${cvToggleBtn()}
     <div class="stack" style="gap:10px"><button class="btn primary lg block" data-act="guest">Start now, no account needed</button>
       <button class="btn lg block gbtn" data-act="signin">${GOOGLE_G}Continue with Google</button>
       <p class="fine">Sign in with Google to keep your training safe across phones and to train with friends. You can do it later.</p></div>
@@ -1940,18 +1935,24 @@ function setApp(html){const a=$("#app"); if(noAnim){a.innerHTML=html; return;} a
 
 /* ---------- onboarding: 4 steps ---------- */
 function renderOnboard(){
+  if(ob.mode==="new"&&ob.step===0&&!prefs.cvAsked){   // asked once, before the questions; Training settings can change it later
+    const opt=(v,label,sub,big)=>`<button class="choice" data-act="cvpick" data-v="${v?1:0}"><span class="grow"><b${big?' style="font-size:22px"':""}>${label}</b><small${big?' style="font-size:18px"':""}>${sub}</small></span><span class="radio">${ico("check")}</span></button>`;
+    setApp(`<div class="head"><h1>How should the app look?</h1><p class="lede">You can change this any time in Settings.</p></div>
+      <div class="stack">${opt(false,"Standard","More on each screen")}${opt(true,"Clear view","Bigger text and buttons. One exercise at a time.",true)}</div>`);
+    return;
+  }
   const st=ob.step, steps=`<div class="ob-steps">${[0,1,2,3].map(i=>`<i class="${i<st?"done":i===st?"now":""}"></i>`).join("")}</div>`;
   const nav=`<div class="row between">${st>0?`<button class="btn sm" data-act="obback">${ico("left")} Back</button>`:"<span></span>"}
     ${ob.mode==="replan"?`<button class="btn sm" data-act="obcancel">Cancel</button>`:`<span class="small muted mono">${st+1} of 4</span>`}</div>`;
   const choice=(f,v,label,desc)=>`<button class="choice${ob[f]===v?" on":""}" data-act="ob" data-f="${f}" data-v="${v}" aria-pressed="${ob[f]===v}"><span class="grow"><b>${esc(label)}</b>${desc?`<small>${esc(desc)}</small>`:""}</span><span class="radio">${ico("check")}</span></button>`;
   let body="";
   if(st===0) body=`<div class="head">${ob.mode==="replan"?`<p class="eyebrow">New block</p><h1>What's the goal for this block?</h1><p class="lede">Your history stays. Weights carry over from what you've lifted.</p>`
-      :`<p class="eyebrow">Let's build your first training block</p><h1>What's your main goal?</h1><p class="lede">${prefs.clear?"4 quick questions.":"Four quick questions. Then you'll see exactly what to lift today, and why."}</p>`}</div>
-    <div class="stack">${Object.entries(GOALS).map(([k,g])=>choice("goal",k,g.label,prefs.clear?CV_GOAL[k]:g.desc)).join("")}</div>${ob.mode==="replan"?"":cvToggleBtn()}`;
-  if(st===1) body=`<div class="head"><h1>How many days a week can you train?</h1><p class="lede">Pick what you can keep up, even on a busy week. Three is a great start.</p></div>
+      :`<p class="eyebrow">Let's build your first training block</p><h1>What's your main goal?</h1><p class="lede">Just 4 questions, and we'll draw up your program.</p>`}</div>
+    <div class="stack">${Object.entries(GOALS).map(([k,g])=>choice("goal",k,g.label,prefs.clear?CV_GOAL[k]:g.desc)).join("")}</div>`;
+  if(st===1) body=`<div class="head"><h1>How many days a week can you train?</h1><p class="lede">Pick what you can keep up on a busy week. 3 is a great start.</p></div>
     <div class="big-seg days7">${[1,2,3,4,5,6,7].map(n=>`<button class="${ob.days===n?"on":""}" data-act="ob" data-f="days" data-v="${n}" aria-pressed="${ob.days===n}"><b>${n}</b><span>${n===1?"day":"days"}</span></button>`).join("")}</div>
-    ${prefs.clear?"":`<p class="small muted">1–3 days: full-body sessions, so every muscle gets trained each time. 4+ days: each session focuses on part of the body.</p>`}`;
-  if(st===2) body=`<div class="head"><h1>How much lifting have you done?</h1><p class="lede">This sets your exercises and rep ranges. You can change it later.</p></div>
+    ${prefs.clear?"":`<p class="small muted">1–3 days: whole body each time. 4+ days: each session trains part of the body.</p>`}`;
+  if(st===2) body=`<div class="head"><h1>How much lifting have you done?</h1><p class="lede">Sets your exercises and reps. Change it any time.</p></div>
     <div class="stack">${Object.entries(EXP).map(([k,x])=>choice("exp",k,x.label,x.desc)).join("")}</div>`;
   if(st===3) body=`<div class="head"><h1>Where do you train?</h1><p class="lede">No gym? Every exercise has a home version.</p></div>
     <div class="stack">${Object.entries(EQUIP).map(([k,x])=>choice("equip",k,x.label,x.desc)).join("")}</div>`;
@@ -3395,7 +3396,7 @@ const ACT={
     <button class="cv-sec" data-act="cvnpremove" style="color:var(--bad)">${ico("x")}Remove the plan</button>`,"cvnp"),
   cvnpremove:()=>askConfirm("Remove your next block?","You can plan it again any time before this block ends.","Yes, remove it",()=>{S.nextPlan=null; save(); keepY(render); toast("Next block removed");},true),
   cvcharts:()=>{cvCharts=!cvCharts; keepY(render);},
-  cvtoggle:()=>{prefs.clear=!prefs.clear; try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));}catch(e){} cvI=null; cvLog=false; applyTheme(); render(); toast(prefs.clear?"Clear view is on: bigger text and buttons":"Standard size");},
+  cvpick:d=>{prefs.clear=d.v==="1"; prefs.cvAsked=true; try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));}catch(e){} applyTheme(); render(); window.scrollTo(0,0);},
   guest:()=>{
     if(!SY.owner||!hasLocal()){setGuest(true); render(); window.scrollTo(0,0); return;}
     // the last signed-in person's training is still on this phone: don't show it to someone using it without an account
