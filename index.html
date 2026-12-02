@@ -517,6 +517,25 @@ body.cv-ex .restbar{display:none}
 .cv-done{display:flex;align-items:center;gap:12px;padding:18px;border-radius:var(--r-lg);background:var(--good-bg);color:var(--good);font-size:calc(var(--u)*1.2);font-weight:700}
 .cv-done .ico{width:28px;height:28px;stroke-width:2.6}
 .cv-logged{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font:500 var(--u) var(--mono);color:var(--ink-2)}
+/* Clear view: Block */
+.cv .exlist li button{font-size:var(--u);min-height:64px} .cv .exlist .n small{font-size:var(--u);color:var(--ink-2)}
+.cv .add-ex{min-height:56px;font-size:var(--u)} .cv .gchips button{min-height:48px;padding:0 16px;font-size:var(--u)}
+.cv .stepper button{width:52px;height:52px} .cv .stepper span{font-size:var(--u)}
+.cv .dpick button{height:60px;font-size:calc(var(--u)*.8)} .cv .dpick button small{font-size:calc(var(--u)*.7)}
+.cv-exl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.cv-exl button{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;color:var(--ink)}
+.cv-exl li:first-child button{border-top:0}
+.cv-exl b{display:block;font-size:var(--u);font-weight:600;line-height:1.3}
+.cv-exl small{display:block;font-size:var(--u);color:var(--ink-2)}
+.cv-exl .cv-w{flex:none;font:600 var(--u)/1.2 var(--mono);text-align:right;white-space:nowrap}
+.cv-exl .ico{width:20px;height:20px;color:var(--ink-2)}
+.cv-weeks{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}
+.cv-weeks i{height:14px;border-radius:7px;background:var(--surface-3)}
+.cv-weeks i.done{background:var(--btn)} .cv-weeks i.now{background:var(--btn);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.cv-weeks i.Push:not(.done):not(.now){background:var(--push-bar)} .cv-weeks i.Deload:not(.done):not(.now){background:var(--good-bg);border:2px dashed var(--good)}
+.cv-kicker{display:inline-flex;align-items:center;gap:8px;font-size:var(--u);font-weight:700;color:var(--good)}
+.cv-kicker .ico{stroke-width:2.6}
+.sheet .cv-sec,.sheet .cv-main{box-shadow:none;position:static}
 </style>
 </head>
 <body>
@@ -1351,6 +1370,52 @@ function cvStep(dt){
   save(); keepY(renderToday);
 }
 
+
+/* ---------- Clear view: Block ----------
+   This week, how far through the block, each session with its exercises and the weight to use next,
+   then what comes after this block (repeat it, or a new one in 3 steps). Tap an exercise = the normal edit sheet. */
+function cvExW(e,phase){
+  if(e.power) return "Fast reps"; const name=exName(e.key), pg=progressFor(e,phase,setsFor(e,phase));
+  return pg.w?`${kg(pg.w)} kg${isDB(name)&&!/goblet/i.test(name)?" each":""}`:isBW(e.key)?"Bodyweight":"Pick a weight";
+}
+const dayTxt=d=>`${["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][wdOf(d)]} ${fmtDate(d)}`;
+function cvBlock(){
+  const b=B(), p=pos(b), pl=plan(b), wk=Math.min(p.week,b.weeks), ph=phaseOf(b,wk), g=GOALS[b.goal], nd=p.finished?-1:nextDayIndex(b), phases=phasesFor(b.weeks);
+  const push=phases.map((x,i)=>x==="Push"?i+1:0).filter(Boolean), dl=b.weeks;
+  const PHW={Build:"Build week: steady, hard work.",Push:"Push week: your hardest week.",Deload:"Easy week: lighter, so you recover."};
+  let html=`<div class="head"><p class="eyebrow">Your block</p><h1>${esc(g.label)}</h1><p class="ink2">${b.days.length} days a week · ends ${dayTxt(pl.last)}</p></div>
+    ${weekStrip(b)}
+    <section class="card"><h2>Week ${wk} of ${b.weeks}</h2>
+      <div class="cv-weeks" style="--n:${b.weeks}" aria-hidden="true">${phases.map((x,i)=>`<i class="${x} ${i+1<wk||p.finished?"done":i+1===wk?"now":""}"></i>`).join("")}</div>
+      <p>${PHW[ph]}</p><p class="ink2">Hardest ${push.length>1?"weeks":"week"}: ${push.join(" and ")}. Easy week: ${dl}.</p></section>`;
+  html+=b.days.map((d,di)=>`<section class="card"><div class="row between"><h2>${esc(d.name)}</h2>${di===nd?`<span class="pill main">Next</span>`:""}</div>
+    <ul class="cv-exl">${d.ex.map((e,ei)=>`<li><button data-act="editex" data-d="${di}" data-e="${ei}"><span class="grow"><b>${esc(exName(e.key))}</b><small>${setsFor(e,ph)} sets of ${e.lo}–${e.hi} reps</small></span><span class="cv-w">${esc(cvExW(e,ph))}</span>${ico("right")}</button></li>`).join("")}</ul>
+    <button class="add-ex" data-act="addex" data-d="${di}">+ Add an exercise</button></section>`).join("");
+  html+=`<p class="ink2 center">Tap an exercise to swap, remove or change it.</p>`;
+  const np=S.nextPlan;
+  if(np){const nb=nextBlockPlan(b,pl);
+    html+=`<section class="card"><span class="cv-kicker">${ico("check")}Next block is ready</span>
+      <h2>${np.src==="this"?"This block again":`${esc(GOALS[np.goal].label)}, ${np.days} days a week`}</h2>
+      <p class="ink2">Starts ${dayTxt(nb.start)}. ${np.src==="this"?"Same exercises. Your weights carry on.":`${np.weeks} weeks.`}</p>
+      <button class="cv-sec" data-act="cvnext">${ico("swap")}Change</button></section>`;
+  } else html+=`<section class="card"><h2>After this block</h2><p class="ink2">This block ends ${dayTxt(pl.last)}. Pick what comes next.</p>
+      <button class="cv-sec" data-act="cvrepeat">Repeat this block</button><button class="cv-sec" data-act="cvnew">Plan a new block</button></section>`;
+  const sv=S.saved.find(x=>x.srcId===b.id);
+  html+=`<div class="cv-row"><button class="cv-sec" data-act="days">Change training days</button><button class="cv-sec" data-act="saveblock">${sv?"Update saved copy":"Save this block"}</button></div>`;
+  return html;
+}
+let cvNP=null;   // the 3-step "plan a new block" sheet: {step, goal, days}
+function cvNPSheet(){
+  const np=cvNP, cur=S.user.days, head=(h,s)=>`<div class="sheet-head"><div><p class="eyebrow">${s}</p><h2>${h}</h2></div>${closeBtn()}</div>`;
+  const ch=(act,v,l,sub,on)=>`<button class="choice${on?" on":""}" data-act="${act}" data-v="${v}" aria-pressed="${!!on}"><span class="grow"><b>${esc(l)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span><span class="radio">${ico("check")}</span></button>`;
+  if(np.step===1) return openSheet(head("Your goal","New block · step 1 of 3")+Object.entries(GOALS).map(([k,x])=>ch("cvnpgoal",k,x.label,"",np.goal===k)).join(""),"cvnp");
+  if(np.step===2) return openSheet(head("Days a week","New block · step 2 of 3")+[1,2,3,4,5,6,7].map(n=>ch("cvnpdays",n,`${n} day${n>1?"s":""} a week`,n===cur?"Same as now":"",np.days===n)).join("")+`<button class="cv-link" data-act="cvnpback">Back</button>`,"cvnp");
+  const b=B(), start=b?addDays(mondayOf(plan(b).last),7):today();
+  openSheet(head("Check your new block","New block · step 3 of 3")+`<dl class="why2"><dt>Goal</dt><dd>${esc(GOALS[np.goal].label)}</dd><dt>Days</dt><dd>${np.days} a week</dd><dt>Length</dt><dd>${GOALS[np.goal].weeks} weeks</dd><dt>Starts</dt><dd>${dayTxt(start)}</dd></dl>
+    <p class="ink2">New exercises, picked for you. You can change them later.</p>
+    <button class="cv-main" data-act="cvnpsave">Save my next block${ico("check")}</button><button class="cv-link" data-act="cvnpback">Back</button>`,"cvnp");
+}
+
 /* =====================================================================
    RENDER
    ===================================================================== */
@@ -2078,6 +2143,7 @@ function paintRest(){
 /* ---------- Block ---------- */
 function renderBlock(){
   const b=B(); if(!b){renderToday(); return;}
+  if(prefs.clear){setApp(cvBlock()); return;}
   const p=pos(b), list=phasesFor(b.weeks), g=GOALS[b.goal], minW=Math.max(3,Math.min(p.week,b.weeks));
   let html=`<div class="head"><p class="eyebrow">Your block ${tipBtn("periodisation")}</p><h1>${esc(g.label)}</h1>
     <p class="small muted mono">${b.weeks} weeks · ${b.days.length} days a week · started ${fmtDate(b.startDate)}</p></div>
@@ -3091,6 +3157,20 @@ const ACT={
   cvundo:d=>{const x=S.draft&&S.draft.ex[+d.i]; if(!x) return; let k=-1; x.sets.forEach((s,q)=>{if(s.done) k=q;}); if(k<0) return;
     x.sets[k].done=false; if(rest&&rest.i===+d.i) stopRest(); save(); renderToday(); window.scrollTo(0,0); toast("Set undone");},
   cvskipex:d=>{const x=S.draft&&S.draft.ex[+d.i]; if(!x) return; x.skip=true; cvI=null; cvLog=false; save(); renderToday(); window.scrollTo(0,0); toast(`${x.name} skipped today. Tap it to do it after all.`);},
+  cvrepeat:()=>{const b=B(); openSheet(`<div class="sheet-head"><h2>Repeat this block?</h2>${closeBtn()}</div><p class="ink2">Same ${b.days.length} sessions and exercises, ${b.weeks} weeks. Your weights carry on from where you finish.</p>
+    <button class="cv-main" data-act="cvrepeatyes">Yes, repeat it${ico("check")}</button><button class="cv-link" data-act="close">Cancel</button>`,"cvnp");},
+  cvrepeatyes:()=>{const b=B(); S.nextPlan={goal:b.goal,days:S.user.days,weeks:b.weeks,src:"this",block:blockShape(b)}; save(); closeSheet(); keepY(render); toast("Next block saved");},
+  cvnew:()=>{const b=B(); cvNP={step:1,goal:b.goal,days:S.user.days}; cvNPSheet();},
+  cvnpgoal:d=>{cvNP.goal=d.v; cvNP.step=2; cvNPSheet();},
+  cvnpdays:d=>{cvNP.days=+d.v; cvNP.step=3; cvNPSheet();},
+  cvnpback:()=>{cvNP.step=Math.max(1,cvNP.step-1); cvNPSheet();},
+  cvnpsave:()=>{const w=GOALS[cvNP.goal].weeks; S.nextPlan={goal:cvNP.goal,days:cvNP.days,weeks:w,src:"fresh",block:freshShape(cvNP.goal,cvNP.days,w)}; cvNP=null; save(); closeSheet(); keepY(render); toast("Next block saved");},
+  cvnext:()=>openSheet(`<div class="sheet-head"><h2>Change your next block</h2>${closeBtn()}</div>
+    <button class="choice" data-act="cvrepeat"><span class="grow"><b>Repeat this block</b><small>Same sessions, weights carry on</small></span></button>
+    <button class="choice" data-act="cvnew"><span class="grow"><b>Plan a new block</b><small>Pick a goal and days</small></span></button>
+    <button class="choice" data-act="plannext"><span class="grow"><b>Change its exercises</b><small>Swap, add or remove</small></span></button>
+    <button class="cv-sec" data-act="cvnpremove" style="color:var(--bad)">${ico("x")}Remove the plan</button>`,"cvnp"),
+  cvnpremove:()=>askConfirm("Remove your next block?","You can plan it again any time before this block ends.","Yes, remove it",()=>{S.nextPlan=null; save(); keepY(render); toast("Next block removed");},true),
   ok:()=>{const f=pendingOk; pendingOk=null; closeSheet(); f&&f();},
 };
 document.addEventListener("click",ev=>{
