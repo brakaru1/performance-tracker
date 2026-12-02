@@ -536,6 +536,19 @@ body.cv-ex .restbar{display:none}
 .cv-kicker{display:inline-flex;align-items:center;gap:8px;font-size:var(--u);font-weight:700;color:var(--good)}
 .cv-kicker .ico{stroke-width:2.6}
 .sheet .cv-sec,.sheet .cv-main{box-shadow:none;position:static}
+/* Clear view: Progress */
+.cv-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cv-pair>div{display:flex;flex-direction:column;gap:2px;padding:14px;border-radius:var(--r);background:var(--surface-2);min-width:0}
+.cv-pair span{font-size:var(--u);color:var(--ink-2);font-weight:600}
+.cv-pair b{font:600 calc(var(--u)*1.9)/1.1 var(--mono);letter-spacing:-.03em}
+.cv-pair b small{font-size:calc(var(--u)*1.1);color:var(--ink-2)}
+.cv-lifts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.cv-lifts li{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-top:1px solid var(--line)}
+.cv-lifts li:first-child{border-top:0;padding-top:0}
+.cv-lifts b{font-size:calc(var(--u)*1.05)}
+.cv-lifts .ln{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:var(--u);line-height:1.4;font-variant-numeric:tabular-nums}
+.cv-lifts .ln .up{font-weight:600}
+.cv .stat .k,.cv .stat .d{font-size:var(--u)} .cv .chips button,.cv .legend-row{font-size:var(--u)}
 </style>
 </head>
 <body>
@@ -1414,6 +1427,50 @@ function cvNPSheet(){
   openSheet(head("Check your new block","New block · step 3 of 3")+`<dl class="why2"><dt>Goal</dt><dd>${esc(GOALS[np.goal].label)}</dd><dt>Days</dt><dd>${np.days} a week</dd><dt>Length</dt><dd>${GOALS[np.goal].weeks} weeks</dd><dt>Starts</dt><dd>${dayTxt(start)}</dd></dl>
     <p class="ink2">New exercises, picked for you. You can change them later.</p>
     <button class="cv-main" data-act="cvnpsave">Save my next block${ico("check")}</button><button class="cv-link" data-act="cvnpback">Back</button>`,"cvnp");
+}
+
+
+/* ---------- Clear view: Progress ----------
+   Three plain cards: sessions (last week vs this week), main lifts (change since last time + where you are now),
+   and what to do next time. Charts and the block summary are one tap away ("Show my charts"). */
+let cvCharts=false;
+function cvLifts(b){
+  const map=new Map(), better=(a,c)=>!a||c.w>a.w||(c.w===a.w&&c.r>a.r);
+  blockSessions(b).forEach(s=>{ if(s.phase==="Deload") return; const by={};
+    setsOf(s.id).forEach(x=>{ if(!x.main||x.power) return; const id=x.exKey+"|"+x.exName; if(better(by[id],x)) by[id]=x; });
+    Object.entries(by).forEach(([id,x])=>{ if(!map.has(id)) map.set(id,{key:x.exKey,name:x.exName,tops:[]}); map.get(id).tops.push(x); });
+  });
+  return [...map.values()].slice(0,3);
+}
+function cvWeekCount(b,pl,mon){let done=0,all=0; for(let i=0;i<7;i++){(pl.byDate[addDays(mon,i)]||[]).forEach(o=>{all++; if(o.status==="done") done++;});} return [done,all];}
+function cvProgress(){
+  const b=B(), ss=blockSessions(b), pl=plan(b), mon=mondayOf(today()), p=pos(b);
+  let html=`<div class="head"><p class="eyebrow">Progress · ${esc(GOALS[b.goal].label)}</p><h1>How it's going</h1></div>`;
+  if(!ss.length) html+=`<section class="card"><p>Finish your first session and your numbers show up here.</p></section>`;
+  else {
+    const [ld,la]=cvWeekCount(b,pl,addDays(mon,-7)), [td,ta]=cvWeekCount(b,pl,mon);
+    html+=`<section class="card"><h2>Sessions</h2><div class="cv-pair">
+        <div><span>Last week</span><b>${ld}<small>/${la||b.days.length}</small></b></div><div><span>This week</span><b>${td}<small>/${ta||b.days.length}</small></b></div></div>
+      <p class="ink2">${ss.length} of ${b.weeks*b.days.length} done this block.</p></section>`;
+    const lifts=cvLifts(b), ph=phaseOf(b,Math.min(p.week,b.weeks));
+    const set=x=>x.w>0?`${kg(x.w)} kg × ${x.r}`:`${x.r} reps`;
+    const diff=(a,c)=>{ if(!a) return ""; if(c.w>a.w) return `<span class="up">+${kg(c.w-a.w)} kg</span> since last time`; if(c.w<a.w) return `−${kg(a.w-c.w)} kg since last time`;
+      return c.r>a.r?`<span class="up">+${c.r-a.r} rep${c.r-a.r>1?"s":""}</span> since last time`:c.r<a.r?`${a.r-c.r} rep${a.r-c.r>1?"s":""} fewer than last time`:"Same as last time"; };
+    if(lifts.length){
+      html+=`<section class="card"><h2>Main lifts</h2><ul class="cv-lifts">${lifts.map(o=>{const c=o.tops[o.tops.length-1], a=o.tops[o.tops.length-2];
+        return `<li><b>${esc(o.name)}</b><span class="ln"><span>Now ${set(c)}</span></span>${a?`<span class="ln"><span>${diff(a,c)}</span></span>`:""}</li>`;}).join("")}</ul></section>`;
+      const next=lifts.map(o=>{const c=o.tops[o.tops.length-1]; let e=null; b.days.some(d=>d.ex.some(x=>{if(x.key===o.key&&exName(x.key)===o.name){e=x; return true;} return false;})); if(!e) return "";
+        const pg=progressFor(e,ph,setsFor(e,ph)), w=+pg.w||0, r=Math.max(...pg.tgt.map(v=>+v||0)), lo=Math.min(...pg.tgt.map(v=>+v||0));
+        const what=w&&c.w&&w>c.w?`<span class="up">+${kg(w-c.w)} kg</span>`:w&&c.w&&w<c.w?`−${kg(c.w-w)} kg, a small step back`:pg.kind==="hold"?"Easy week":r>c.r?`<span class="up">+${r-c.r} rep${r-c.r>1?"s":""}</span>`:"Same again";
+        return `<li><b>${esc(o.name)}</b><span class="ln"><span>${what}</span><span>→ ${w?`${kg(w)} kg × `:""}${lo===r?r:`${lo}–${r}`}${w?"":" reps"}</span></span></li>`;}).join("");
+      if(next) html+=`<section class="card"><h2>Next time</h2><ul class="cv-lifts">${next}</ul></section>`;
+    }
+    html+=`<button class="cv-sec" data-act="cvcharts" aria-expanded="${cvCharts}">${ico(cvCharts?"up":"progress")}${cvCharts?"Hide my charts":"Show my charts"}</button>`;
+    if(cvCharts) html+=chartsFor(b)+blockSummary(b,p.finished?"Block complete":"This block so far");
+  }
+  const nS=S.sessions.length;
+  if(nS) html+=`<button class="choice" data-act="history"><span class="grow"><b>Past sessions</b><small>See every set, or fix a mistake</small></span>${ico("right")}</button>`;
+  return html;
 }
 
 /* =====================================================================
@@ -2422,6 +2479,7 @@ function blockDone(b){
 }
 function renderProgress(){
   const b=B(); if(!b){renderToday(); return;}
+  if(prefs.clear){setApp(cvProgress()); return;}
   const ss=blockSessions(b), lines=liftLines(b), p=pos(b), total=b.weeks*b.days.length, goal=b.goal;
   let html=`<div class="head"><p class="eyebrow">Progress · ${esc(GOALS[goal].label)}</p><h1>${ss.length?"What's changing":"Your numbers"}</h1></div>`;
   if(!ss.length){
@@ -3171,6 +3229,7 @@ const ACT={
     <button class="choice" data-act="plannext"><span class="grow"><b>Change its exercises</b><small>Swap, add or remove</small></span></button>
     <button class="cv-sec" data-act="cvnpremove" style="color:var(--bad)">${ico("x")}Remove the plan</button>`,"cvnp"),
   cvnpremove:()=>askConfirm("Remove your next block?","You can plan it again any time before this block ends.","Yes, remove it",()=>{S.nextPlan=null; save(); keepY(render); toast("Next block removed");},true),
+  cvcharts:()=>{cvCharts=!cvCharts; keepY(render);},
   ok:()=>{const f=pendingOk; pendingOk=null; closeSheet(); f&&f();},
 };
 document.addEventListener("click",ev=>{
