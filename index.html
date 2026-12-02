@@ -20,7 +20,8 @@
 /* theme: "auto" follows the phone's light/dark setting; "light"/"dark" are fixed (localStorage pt_prefs.theme, this phone only) */
 (function(){var t="auto";try{t=(JSON.parse(localStorage.getItem("pt_prefs"))||{}).theme||"auto";}catch(e){}
 var d=t==="dark"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
-document.documentElement.dataset.theme=d?"dark":"light";})();
+document.documentElement.dataset.theme=d?"dark":"light";
+try{var q=JSON.parse(localStorage.getItem("pt_prefs"))||{};if(q.clear){document.documentElement.classList.add("cv");if(q.cvxl)document.documentElement.classList.add("cv-xl");}}catch(e){}})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <style>
@@ -453,6 +454,69 @@ textarea.textin{min-height:84px;padding:12px 14px;resize:none;line-height:1.4}
 .lr-note{margin:2px 0 0}
 .textin:focus{outline:none;border-color:var(--focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 22%,transparent)}
 .sec{display:flex;flex-direction:column;gap:8px;padding-top:6px}
+/* ---------- why rows (standard why sheet + Clear view): Last time / Today / Next, with arrows ---------- */
+.why2{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin:0;align-items:baseline}
+.why2 dt{color:var(--ink-2);font-size:14px;font-weight:600}
+.why2 dd{margin:0;font:500 16px/1.35 var(--mono);font-variant-numeric:tabular-nums}
+.why2 dd small{font:13px var(--font);color:var(--muted);margin-left:4px}
+.why2 .up{color:var(--good);font-weight:600}
+.sheet .video-ph{aspect-ratio:auto;height:56px}
+
+/* ---------- Clear view: bigger, simpler, one thing at a time (prefs.clear, html.cv) ----------
+   --u is the body size (Large 18px, Extra large 21px) in rem, so the phone's own text setting still counts. */
+html.cv{--u:1.125rem;--tabh:72px}
+html.cv.cv-xl{--u:1.3125rem}
+.cv body{font-size:var(--u);line-height:1.5}
+.cv h1{font-size:calc(var(--u)*1.75)} .cv h2{font-size:calc(var(--u)*1.3)} .cv h3{font-size:calc(var(--u)*1.1)}
+.cv .small,.cv .eyebrow,.cv .note,.cv .dose,.cv .choice small,.cv .science,.cv .link,.cv .lines li,.cv .why,.cv .toast{font-size:var(--u)}
+.cv .label{font-size:calc(var(--u)*.85);letter-spacing:.03em}
+.cv .choice b,.cv .choice.sm b{font-size:calc(var(--u)*1.05)}
+.cv .btn{min-height:56px;font-size:var(--u)} .cv .btn.sm{min-height:48px}
+.cv .tabbar button{font-size:calc(var(--u)*.8);font-weight:600} .cv .tabbar .ico{width:24px;height:24px}
+.cv .muted{color:var(--ink-2)}
+.cv .wkstrip .cal-c{min-height:72px} .cv .wkstrip .wd,.cv .wkstrip .dn{font-size:calc(var(--u)*.8)} .cv .wkstrip .t{font-size:calc(var(--u)*.7)}
+.cv .why2 dt{font-size:var(--u)} .cv .why2 dd{font-size:calc(var(--u)*1.05)} .cv .why2 dd small,.cv .video-ph{font-size:var(--u)} .cv .cv-stepper output small{font-size:var(--u)}
+.cv .restbar .timer .rt{font-size:calc(var(--u)*1.2)} .cv .restbar .timer small{font-size:calc(var(--u)*.75)} .cv .restbar .fin{font-size:var(--u);height:56px} .cv .restbar .adj{height:56px;width:48px}
+body.cv-ex .restbar{display:none}
+/* Today: list of exercises */
+.cv-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.cv-item{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:14px 16px;text-align:left;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--shadow)}
+.cv-item b{display:block;font-size:calc(var(--u)*1.05);font-weight:600;line-height:1.25}
+.cv-item small{display:block;margin-top:2px;font-size:var(--u);color:var(--ink-2)}
+.cv-item .st{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:var(--u);font-weight:600;color:var(--ink-2);white-space:nowrap}
+.cv-item.done{background:var(--surface-2)} .cv-item.done .st{color:var(--good)}
+.cv-item.now{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.cv-item .ico{width:22px;height:22px}
+/* Today: one exercise */
+.cv-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cv-back{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 16px 0 10px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);font-size:var(--u);font-weight:600}
+.cv-kick{font-size:var(--u);font-weight:600;color:var(--ink-2)}
+.cv-box{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:var(--r-lg);background:var(--surface-2)}
+.cv-box.good{background:var(--good-bg)}
+.cv-box .k{font-size:var(--u);font-weight:700}
+.cv-steps{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:6px}
+.cv-weight{display:flex;align-items:baseline;gap:8px}
+.cv-weight b{font:600 calc(var(--u)*3)/1 var(--mono);letter-spacing:-.04em}
+.cv-weight span{font-size:calc(var(--u)*1.2);font-weight:600;color:var(--ink-2)}
+.cv-row{display:flex;flex-wrap:wrap;gap:10px}
+.cv-row>*{flex:1 1 auto;white-space:nowrap}
+.cv-sec{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 18px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--ink);font-size:var(--u);font-weight:600}
+.cv-main{position:sticky;bottom:calc(var(--tabh) + 12px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;margin-top:6px;border:0;border-radius:999px;background:var(--btn);color:var(--btn-ink);font-size:calc(var(--u)*1.1);font-weight:700;box-shadow:var(--shadow-lift)}
+.cv-main .ico{width:24px;height:24px;stroke-width:2.4}
+.cv-link{border:0;background:none;min-height:48px;padding:0 8px;align-self:center;color:var(--ink);font-size:var(--u);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+/* logging a set */
+.cv-set{font-size:calc(var(--u)*1.5);font-weight:700;letter-spacing:-.02em}
+.cv-step{display:flex;flex-direction:column;gap:6px}
+.cv-step .k{font-size:var(--u);font-weight:600;color:var(--ink-2)}
+.cv-stepper{display:grid;grid-template-columns:64px 1fr 64px;gap:10px;align-items:center}
+.cv-stepper button{height:64px;border:1px solid var(--line-2);border-radius:16px;background:var(--surface);font:600 calc(var(--u)*1.4)/1 var(--mono)}
+.cv-stepper output{text-align:center;font:600 calc(var(--u)*2.2)/1 var(--mono);letter-spacing:-.03em}
+.cv-stepper output small{font:600 var(--u) var(--font);color:var(--ink-2);margin-left:4px}
+.cv-rest{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 16px;border-radius:var(--r-lg);background:var(--surface-2);text-align:center}
+.cv-rest .cv-rt{font:600 calc(var(--u)*4)/1 var(--mono);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.cv-done{display:flex;align-items:center;gap:12px;padding:18px;border-radius:var(--r-lg);background:var(--good-bg);color:var(--good);font-size:calc(var(--u)*1.2);font-weight:700}
+.cv-done .ico{width:28px;height:28px;stroke-width:2.6}
+.cv-logged{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font:500 var(--u) var(--mono);color:var(--ink-2)}
 </style>
 </head>
 <body>
@@ -716,6 +780,7 @@ const ICONS={
   camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   flame:'<path d="M12 3c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 0-8z"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
+  swap:'<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
 };
 const ico=(n,c="")=>`<svg class="ico ${c}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||""}</svg>`;
 
@@ -1156,6 +1221,136 @@ const draftDirty=()=>!!(S.draft&&S.draft.ex.some(x=>x.sets.some(s=>s.done)));
 function resetDraftIfClean(){if(S.draft&&!draftDirty()) S.draft=null;}
 const hitTop=x=>!x.power&&x.sets.length>0&&x.sets.every(s=>s.done&&+s.r>=x.hi);
 
+/* ---------- "why this weight" as short rows: Last time / Today / Next, with arrows ----------
+   Used by the why sheet (standard) and the exercise page (Clear view). Works from the draft exercise x. */
+function whyRows(x){
+  const last=historyFor(x.key,x.name,1)[0], w=+(x.sets[0]&&x.sets[0].w)||0;
+  const lastW=last?Math.max(...last.sets.map(s=>s.w||0)):0, bw=isBW(x.key)||(!w&&!lastW&&!!last);
+  const reps=(isLR(x)?x.sets.filter(s=>s.side!=="R"):x.sets).map(s=>+s.r||0), rr=new Set(reps).size===1?String(reps[0]):reps.join(", ");
+  const W=v=>v?`${kg(v)} kg`:"Bodyweight";
+  let t, nx="";
+  if(x.power) t=`${reps.length} × ${x.lo}–${x.hi} <small>every rep fast</small>`;
+  else if(x.kind==="new") t=w?`${W(w)} × ${rr}`:bw?`Bodyweight × ${x.lo}–${x.hi}`:`Pick a weight × ${x.lo}–${x.hi}`;
+  else if(x.kind==="hold") t=`${W(w)} × ${rr} <small>easy week</small>`;
+  else if(x.kind==="up"&&bw) t=`Make it harder × ${rr}`;
+  else if(w&&lastW&&w!==lastW) t=`${kg(lastW)} → <b class="${w>lastW?"up":""}">${kg(w)} kg</b> × ${rr}`;
+  else if(x.kind==="reps") t=`${W(w)} × <b class="up">${rr}</b> <small>a rep more</small>`;
+  else t=`${W(w)} × ${rr}`;
+  if(!x.power&&x.kind!=="hold") nx=bw?`${x.hi} reps → make it harder`:`${x.lo} → ${x.hi} reps → +${kg(incFor(x.key,x.name))} kg`;
+  return `<dl class="why2">${x.last?`<dt>Last time</dt><dd>${esc(x.last)}</dd>`:""}<dt>Today</dt><dd>${t}</dd>${nx?`<dt>Next</dt><dd>${nx}</dd>`:""}</dl>`;
+}
+// three short steps per movement group (Brandon to rewrite in his voice)
+const STEPS={
+  "Squat":["Feet shoulder-width, chest tall.","Sit down between your heels.","Push the floor away to stand up."],
+  "Hinge":["Soft knees, flat back.","Push your hips back.","Squeeze your glutes to stand up."],
+  "Single leg":["Front foot flat on the floor.","Drop the back knee straight down.","Drive up through the front heel."],
+  "Push":["Pinch your shoulder blades together.","Lower slowly.","Press up and slightly back."],
+  "Overhead press":["Squeeze your glutes and brace.","Press straight up.","Finish with the weight over your ears."],
+  "Row":["Pull your elbow towards your hip.","Pause for a moment.","Lower slowly."],
+  "Pull-down":["Sit tall, chest up.","Drive your elbows down to your sides.","Let the bar up slowly."],
+  "Shoulders":["Lead with your elbows.","Lift slowly to shoulder height.","Stop before your shoulders shrug."],
+  "Arms":["Keep your elbows still.","Lift without swinging.","Lower slowly."],
+  "Legs (isolation)":["Move through the full range.","Pause at the hardest point.","Lower slowly."],
+  "Core":["Ribs down, back flat.","Move slowly.","Good reps over more reps."],
+  "Power":["Get set before each rep.","Move as fast as you can.","Stop when the reps slow down."],
+};
+const stepsHTML=x=>`<ol class="cv-steps">${(STEPS[EX[x.key]&&EX[x.key].g]||[CUES[EX[x.key]&&EX[x.key].g]||"Move slowly and with control."]).map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`;
+const videoHTML=x=>EX[x.key]&&EX[x.key].video?`<a class="btn block" href="${esc(EX[x.key].video)}" target="_blank" rel="noopener">▶ Watch the demo</a>`:`<div class="video-ph">▶ Demo video coming soon</div>`;
+
+/* =====================================================================
+   CLEAR VIEW (prefs.clear, this phone only): the same app, bigger and simpler.
+   Today shows a short list; tap any exercise, in any order. Each exercise gets its own page:
+   intro (weight, steps, why) → one set at a time with − / + buttons → rest → done.
+   You can go back to the list at any time; nothing is lost (it's all in the draft).
+   ===================================================================== */
+let cvI=null, cvLog=false;   // which exercise is open (null = the list); whether its sets have been started
+const cvN=x=>isLR(x)?x.sets.length/2:x.sets.length;
+const cvAll=x=>x.sets.every(s=>s.done);
+const cvW=x=>+(x.sets[0]&&x.sets[0].w)||0;
+function cvWeightTxt(x){const w=cvW(x); return x.power?"fast reps":w?`${kg(w)} kg`:isBW(x.key)?"bodyweight":"pick a weight";}
+function cvRepsTxt(x){const r=x.sets.map(s=>+s.r||0), lo=Math.min(...r), hi=Math.max(...r); return lo===hi?`${lo} reps`:`${lo}–${hi} reps`;}
+function cvTank(d,x){
+  if(x.power) return "Every rep fast. Stop when they slow down.";
+  if(d.phase==="Deload") return "Easy week: this should feel light.";
+  return `Stop each set with ${PHASES[d.phase].rir.replace("–"," or ")} reps left in the tank.`;
+}
+const cvOpenNext=(d,from)=>{const n=d.ex.length; for(let k=1;k<=n;k++){const i=(from+k)%n; if(!cvAll(d.ex[i])&&!d.ex[i].skip) return i;} return -1;};
+function cvRestBanner(d,except){
+  if(!rest||rest.i==null||rest.i===except||!d.ex[rest.i]) return "";
+  return `<button class="cv-item now" data-act="cvopen" data-i="${rest.i}"><span class="grow"><b>Resting <span class="cv-rt mono">${mmss(Math.max(0,Math.ceil((rest.end-Date.now())/1000)))}</span></b><small>${esc(d.ex[rest.i].name)} · tap to go back</small></span>${ico("right")}</button>`;
+}
+function cvToday(b,p,d){
+  if(cvI!=null&&d.ex[cvI]) return cvExercise(b,p,d,cvI);
+  cvI=null; cvLog=false; const t=today();
+  const next=d.ex.findIndex(x=>!cvAll(x)&&!x.skip), dirty=draftDirty();
+  const item=(x,i)=>{const n=x.sets.filter(s=>s.done).length, all=n===x.sets.length, lr=isLR(x);
+    const st=all?`${ico("check")}Done`:x.skip&&!n?"Skipped":n?`${lr?Math.floor(n/2):n} of ${cvN(x)}`:"";
+    return `<li><button class="cv-item${all?" done":""}${i===next?" now":""}" data-act="cvopen" data-i="${i}"><span class="grow"><b>${esc(x.name)}</b><small>${cvN(x)} sets · ${esc(cvWeightTxt(x))}</small></span><span class="st">${st}</span>${ico("right")}</button></li>`;};
+  return nudgeHTML()+`<div class="head"><p class="eyebrow">${WD[wdOf(t)]} ${fmtDate(t)} · Week ${Math.min(p.week,b.weeks)} of ${b.weeks}</p><h1>${esc(d.dayName)}</h1>
+      <p class="ink2">${d.ex.length} exercises. Do them in any order.</p></div>
+    ${weekStrip(b)}${cvRestBanner(d)}
+    <ul class="cv-list">${d.ex.map(item).join("")}</ul>
+    ${next>=0?`${dirty?`<button class="cv-sec" data-act="finish">${ico("flag")}Finish early</button>`:""}<button class="cv-main" data-act="cvopen" data-i="${next}">${dirty?"Next":"Start"}: ${esc(d.ex[next].name)}${ico("right")}</button>`
+      :dirty?`<button class="cv-main" data-act="finish">Finish session${ico("check")}</button>`:""}
+    <button class="cv-link" data-act="skip">Can't train today? Skip this session</button>`;
+}
+function cvExercise(b,p,d,i){
+  const x=d.ex[i], lr=isLR(x), j=x.sets.findIndex(s=>!s.done), n=cvN(x), w=cvW(x);
+  let html=`<div class="cv-top"><button class="cv-back" data-act="cvhome">${ico("left")}All exercises</button><span class="cv-kick">Exercise ${i+1} of ${d.ex.length}</span></div>
+    <div class="head"><h1>${esc(x.name)}</h1>${x.orig?`<p class="ink2">Instead of ${esc(exName(x.orig))}, today only</p>`:""}</div>`;
+  const done=x.sets.filter(s=>s.done).map((s,k)=>`<li>${lr?`Set ${Math.floor(x.sets.indexOf(s)/2)+1} ${s.side==="L"?"left":"right"}`:`Set ${k+1}`}: ${x.power?"":`${s.w?kg(s.w)+" kg":"BW"} × `}${s.r}${x.power?" reps":""} ✓</li>`).join("");
+  if(j<0){   // this exercise is done
+    const nx=cvOpenNext(d,i), top=hitTop(x);
+    html+=`<div class="cv-done">${ico("check")}${esc(x.name)} done</div><ul class="cv-logged">${done}</ul>
+      ${top?`<div class="cv-box good"><span class="k">Going up next time</span><p>${w?`${kg(w)} → <b class="up mono">${kg(w+incFor(x.key,x.name))} kg</b>`:"Make it a little harder"}</p></div>`:""}
+      ${cvRestBanner(d,-1)}
+      ${nx>=0?`<button class="cv-main" data-act="cvopen" data-i="${nx}">Next: ${esc(d.ex[nx].name)}${ico("right")}</button>`:`<button class="cv-main" data-act="finish">Finish session${ico("check")}</button>`}
+      <button class="cv-link" data-act="cvundo" data-i="${i}">Undo last set</button>`;
+    return html;
+  }
+  const s=x.sets[j], setNo=lr?Math.floor(j/2)+1:j+1, side=lr?(s.side==="L"?" · left":" · right"):"";
+  if(rest&&rest.i===i){   // resting between sets
+    html+=`<div class="cv-rest"><span class="cv-kick">Rest</span><span class="cv-rt">${mmss(Math.max(0,Math.ceil((rest.end-Date.now())/1000)))}</span>
+        <span class="ink2">Next: set ${setNo} of ${n}${side} · ${x.power?"":`${s.w?kg(s.w)+" kg":"bodyweight"} × `}${s.r}${x.power?" reps":""}</span></div>
+      <div class="cv-row"><button class="cv-sec" data-act="restadj" data-v="-15">− 15 s</button><button class="cv-sec" data-act="restadj" data-v="15">+ 15 s</button></div>
+      <ul class="cv-logged">${done}</ul>
+      <button class="cv-main" data-act="cvskiprest">I'm ready: set ${setNo}${ico("right")}</button>`;
+    return html;
+  }
+  if(!cvLog&&!x.sets.some(q=>q.done)){   // intro
+    const wu=warmupFor(x);
+    html+=videoHTML(x)+`<div class="stack" style="gap:4px"><b style="font-size:calc(var(--u)*1.3)">${n} sets of ${cvRepsTxt(x)}${lr?" each side":""}</b><span class="ink2">${cvTank(d,x)}</span></div>
+      ${x.power?"":`<div class="card"><span class="cv-kick">Weight to use</span>${w?`<div class="cv-weight"><b>${kg(w)}</b><span>kg${isDB(x.name)&&!/goblet/i.test(x.name)?" each":""}</span></div>`:`<b style="font-size:calc(var(--u)*1.4)">${isBW(x.key)?"Your bodyweight":"Pick a weight"}</b>${isBW(x.key)?"":`<span class="ink2">Start light. You can change it on the next screen.</span>`}`}</div>`}
+      ${wu&&wu.length?`<div class="cv-box"><span class="k">Warm up first (optional)</span><p class="mono">${wu.map(q=>`${kg(q.w)} kg × ${q.r}`).join(" → ")}</p></div>`:""}
+      <div class="cv-box"><span class="k">How to do it</span>${stepsHTML(x)}</div>
+      <div class="cv-box good"><span class="k">Why this weight</span>${whyRows(x)}</div>
+      <div class="cv-row"><button class="cv-sec" data-act="tswap" data-i="${i}">${ico("swap")}Swap exercise</button><button class="cv-sec" data-act="cvskipex" data-i="${i}">${ico("x")}Skip it today</button>
+        ${x.power?"":`<button class="cv-sec" data-act="lr" data-i="${i}" aria-pressed="${lr}">${lr?ico("check"):""}One side at a time</button>`}</div>
+      <button class="cv-main" data-act="cvstart">Start${ico("right")}</button>`;
+    return html;
+  }
+  // one set at a time
+  const stepper=(f,label,val,unit)=>`<div class="cv-step"><span class="k">${label}</span><div class="cv-stepper">
+      <button data-act="cvstep" data-f="${f}" data-v="-1" data-i="${i}" data-j="${j}" aria-label="Less ${label.toLowerCase()}">−</button>
+      <output>${val}<small>${unit}</small></output>
+      <button data-act="cvstep" data-f="${f}" data-v="1" data-i="${i}" data-j="${j}" aria-label="More ${label.toLowerCase()}">+</button></div></div>`;
+  html+=`<p class="cv-set">Set ${setNo} of ${n}${side}</p>
+    ${x.power||isBW(x.key)?"":stepper("w","Weight",s.w===""||s.w==null?"–":kg(+s.w),"kg")}
+    ${stepper("r","Reps",+s.r||0,"reps")}
+    ${x.last?`<p class="ink2">Last time: <span class="mono">${esc(x.last)}</span></p>`:""}
+    ${done?`<ul class="cv-logged">${done}</ul>`:""}
+    <button class="cv-main" data-act="cvset" data-i="${i}" data-j="${j}">Done: set ${setNo}${side}${ico("check")}</button>
+    ${x.sets.some(q=>q.done)?`<button class="cv-link" data-act="cvundo" data-i="${i}">Undo last set</button>`:`<button class="cv-link" data-act="cvintro">Back to how to do it</button>`}`;
+  return html;
+}
+function cvStep(dt){
+  const d=S.draft, x=d&&d.ex[+dt.i], j=+dt.j, s=x&&x.sets[j]; if(!s) return; const v=+dt.v;
+  if(dt.f==="r") s.r=Math.max(1,(+s.r||0)+v);
+  else { const st=isDB(x.name)?2:2.5, nw=Math.max(0,Math.round(((+s.w||0)+v*st)*100)/100);
+    for(let k=j;k<x.sets.length;k++){ if(k>j&&(x.sets[k].done||x.sets[k].side!==s.side)) continue; x.sets[k].w=nw||""; } }
+  save(); keepY(renderToday);
+}
+
 /* =====================================================================
    RENDER
    ===================================================================== */
@@ -1581,6 +1776,7 @@ function todayBody(){
     setApp(html); return;
   }
   const d=getDraft();
+  if(prefs.clear){setApp(cvToday(b,p,d)); return;}
   let html=nudgeHTML()+weekHeader(b,p,d.dayName,`Session ${p.di+1} of ${p.d} this week · ${d.ex.length} exercises${(n=>n&&n!==today()?` · planned for ${WD[wdOf(n)]}`:"")(plan(b).next)}`);
   if(!S.sessions.length&&!draftDirty()) html+=`<div class="note">${ico("info")}<div><b>How this works:</b> weights and reps are filled in for you. Lift, change the numbers if you need to, and tap ✓. Next time, the app works out what's next and tells you why.</div></div>`;
   html+=d.ex.map((x,i)=>exOpen(d,i)?exCard(x,i):exMini(x,i)).join("");
@@ -1672,7 +1868,7 @@ function tick(i,j){
     s.r=+s.r; s.w=s.w===""?"":+s.w;
     const last=d.ex.every(e=>e.sets.every(z=>z.done));
     if(last) stopRest(); else if(s.side==="L"&&x.sets[j+1]&&!x.sets[j+1].done) {}   // switch sides, no rest yet
-    else startRest(x.rest,x.name);
+    else startRest(x.rest,x.name,i);
   }
   save(); const y=window.scrollY; renderToday(); window.scrollTo(0,y);
 }
@@ -1783,7 +1979,7 @@ function finishSession(skip){
       if(s.side) row.side=s.side; S.sets.push(row);} });
     if(hitTop(x)) ups.push({name:x.name,w:+x.sets[0].w>0?+x.sets[0].w+incFor(x.key,x.name):null});
   });
-  S.sessions.push(sess); S.draft=null; stopRest(); showNext=false; save(); render(); window.scrollTo(0,0);
+  S.sessions.push(sess); S.draft=null; stopRest(); showNext=false; cvI=null; cvLog=false; save(); render(); window.scrollTo(0,0);
   if(skip){toast("Skipped. On to the next one."); return;}
   const p2=pos(b), fin=p2.finished, first=S.sessions.filter(x=>!x.skipped).length===1;
   const head=fin?"That's the block. Well done.":first?"First session done!":cheer(wins.length>0);
@@ -1817,6 +2013,7 @@ const darkMQ=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
 function applyTheme(){
   const t=prefs.theme||"auto", dark=t==="dark"||(t==="auto"&&!!darkMQ&&darkMQ.matches);
   document.documentElement.dataset.theme=dark?"dark":"light";
+  document.documentElement.classList.toggle("cv",!!prefs.clear); document.documentElement.classList.toggle("cv-xl",!!(prefs.clear&&prefs.cvxl));
   const m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute("content",dark?"#141413":"#f4f3ef");
 }
 applyTheme();
@@ -1836,9 +2033,9 @@ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==
 /* ---------- rest timer ---------- */
 /* One bar above the tabs: the rest timer (while resting) and Finish (while a session is on Today). */
 let rest=null, restI=null, actx=null, restOver=false, barFinish=false, barKey="";
-function startRest(sec,name){
+function startRest(sec,name,i){
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
-  rest={end:Date.now()+sec*1000,total:sec,name}; restOver=false; clearInterval(restI); restI=setInterval(paintRest,250); paintRest(); wakeSync();
+  rest={end:Date.now()+sec*1000,total:sec,name,i}; restOver=false; clearInterval(restI); restI=setInterval(paintRest,250); paintRest(); wakeSync();
 }
 function stopRest(){rest=null; restOver=false; clearInterval(restI); paintRest(); wakeSync();}
 function adjRest(s){if(!rest) return; rest.end+=s*1000; rest.total=Math.max(rest.total+s,1); if(rest.end<=Date.now()) rest.end=Date.now()+1000; paintRest();}
@@ -1852,7 +2049,13 @@ function finLabel(){
 function paintRest(){
   const el=$("#restbar"); if(!el) return;
   let left=rest?Math.ceil((rest.end-Date.now())/1000):0;
-  if(rest&&left<=0){clearInterval(restI); beep(); rest=null; restOver=true; setTimeout(()=>{if(!rest&&restOver){restOver=false; paintRest();}},6000);}
+  let ended=false;
+  if(rest&&left<=0){clearInterval(restI); beep(); rest=null; restOver=true; ended=true; setTimeout(()=>{if(!rest&&restOver){restOver=false; paintRest();}},6000);}
+  document.querySelectorAll(".cv-rt").forEach(e=>{e.textContent=mmss(Math.max(0,left));});
+  if(prefs.clear&&tab==="today"&&!prof){
+    if(ended){toast("Rest over. Go for your next set."); setTimeout(()=>keepY(renderToday),0);}
+    el.hidden=true; el.innerHTML=""; barKey=""; document.body.classList.remove("resting"); return;
+  }
   const mode=rest?"rest":restOver?"over":"", fin=barFinish&&tab==="today";
   if(!mode&&!fin){el.hidden=true; el.innerHTML=""; barKey=""; document.body.classList.remove("resting"); return;}
   el.hidden=false; document.body.classList.add("resting");
@@ -2684,12 +2887,12 @@ function closeSheet(){
 function tipHTML(k){const t=TIPS[k]; if(!t) return ""; return `<p class="ink2">${esc(t.t)}</p><p class="science"><b>The science:</b> ${esc(t.s)}</p>`;}
 function tipSheet(k){const t=TIPS[k]; if(!t) return; openSheet(`<div class="sheet-head"><h2>${esc(t.h)}</h2>${closeBtn()}</div>${tipHTML(k)}<button class="btn block" data-act="close">Got it</button>`,"tip");}
 function whySheet(i){
-  const x=S.draft&&S.draft.ex[i]; if(!x) return; const grp=EX[x.key].g;
-  openSheet(`<div class="sheet-head"><div><p class="eyebrow">${esc(grp)}${x.main?" · main lift":""}</p><h2>${esc(x.name)}</h2></div>${closeBtn()}</div>
-    <div class="sec"><p class="label">Today</p><p>${esc(x.why)}</p>${x.last?`<p class="small muted mono">Last time: ${esc(x.last)}</p>`:""}</div>
-    <div class="sec"><p class="label">Coach's cue</p><p class="ink2">${esc(CUES[grp]||"")}</p></div>
-    <div class="sec"><p class="label">Demo</p>${EX[x.key].video?`<a class="btn block" href="${esc(EX[x.key].video)}" target="_blank" rel="noopener">▶ Watch the demo</a>`:`<div class="video-ph">▶ Demo video coming soon</div>`}</div>
-    <div class="sec"><p class="label">${esc(TIPS[x.tip].h)}</p>${tipHTML(x.tip)}</div>
+  const x=S.draft&&S.draft.ex[i]; if(!x) return; const grp=EX[x.key].g, w=cvW(x);
+  openSheet(`<div class="sheet-head"><div><p class="eyebrow">${esc(x.name)}</p><h2>${x.power?"Fast reps":w?`Why ${kg(w)} kg`:"Today's target"}</h2></div>${closeBtn()}</div>
+    ${whyRows(x)}
+    <div class="sec"><p class="label">How to do it</p>${stepsHTML(x)}</div>
+    ${videoHTML(x)}
+    <p class="science"><b>The science:</b> ${esc(TIPS[x.tip].s)}</p>
     <button class="btn block" data-act="close">Got it</button>`,"why");
 }
 function settingsSheet(){
@@ -2699,7 +2902,9 @@ function settingsSheet(){
       <button class="btn block" data-act="replan">Change goal, days or experience</button><p class="small muted">This starts a new block. Your history stays.</p></div>
     <div class="sec"><p class="label">Where you train</p>${Object.entries(EQUIP).map(([k,x])=>`<button class="choice sm${u.equip===k?" on":""}" data-act="equip" data-v="${k}" aria-pressed="${u.equip===k}"><span class="grow"><b>${esc(x.label)}</b></span><span class="radio">${ico("check")}</span></button>`).join("")}</div>
     <div class="sec"><p class="label">Appearance</p><div class="gchips theme-pick">${[["auto","Auto"],["light","Light"],["dark","Dark"]].map(([k,l])=>`<button class="${(prefs.theme||"auto")===k?"on":""}" data-act="theme" data-v="${k}" aria-pressed="${(prefs.theme||"auto")===k}">${l}</button>`).join("")}</div>
-      <p class="small muted">Auto follows your phone's light or dark setting.</p></div>
+      <p class="small muted">Auto follows your phone's light or dark setting.</p>
+      <button class="choice sm" data-act="prefclear" role="switch" aria-checked="${!!prefs.clear}"><span class="grow"><b>Clear view</b><small>Bigger text and buttons, one exercise at a time, plain words.</small></span><span class="switch"></span></button>
+      ${prefs.clear?`<div class="gchips theme-pick" role="group" aria-label="Text size">${[["l","Large text"],["xl","Extra large"]].map(([k,l])=>`<button class="${(prefs.cvxl?"xl":"l")===k?"on":""}" data-act="prefsize" data-v="${k}" aria-pressed="${(prefs.cvxl?"xl":"l")===k}">${l}</button>`).join("")}</div>`:""}</div>
     <div class="sec"><p class="label">Settings</p>
       <button class="choice sm" data-act="prefscreen" role="switch" aria-checked="${canWake&&prefs.screenOn}" ${canWake?"":"disabled"}><span class="grow"><b>Keep screen on during sessions</b><small>${canWake?"Your phone won't lock while you train, so the rest timer stays in view. Uses a little more battery.":"This phone or browser can't do this yet."}</small></span><span class="switch"></span></button></div>
     ${IS_LOCAL?`<div class="sec"><p class="label">Try it out (preview only)</p><button class="btn block" data-act="demo">Load demo data</button><p class="small muted">Fills in 3 weeks of made-up sessions so you can see Progress working.</p></div>`:""}
@@ -2874,6 +3079,18 @@ const ACT={
   customback:()=>{const m=custom&&custom.mode; custom=null; if(m==="swap") editSheet(); else if(m==="today") todaySwapSheet(todayIdx); else addSheet();},
   moveto:d=>moveSession(d.from,d.v),
   undomove:()=>{const b=B(); if(b&&undoPins!=null){b.pins=JSON.parse(undoPins); undoPins=null; resetDraftIfClean(); save(); render(); toast("Move undone");} closeSheet();},
+  prefclear:()=>{prefs.clear=!prefs.clear; try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));}catch(e){} cvI=null; cvLog=false; applyTheme(); render(); settingsSheet(); toast(prefs.clear?"Clear view is on":"Standard view is on");},
+  prefsize:d=>{prefs.cvxl=d.v==="xl"; try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));}catch(e){} applyTheme(); settingsSheet();},
+  cvopen:d=>{const x=S.draft&&S.draft.ex[+d.i]; if(!x) return; cvI=+d.i; cvLog=false; if(x.skip){delete x.skip; save();} renderToday(); window.scrollTo(0,0);},
+  cvhome:()=>{cvI=null; cvLog=false; renderToday(); window.scrollTo(0,0);},
+  cvstart:()=>{cvLog=true; renderToday(); window.scrollTo(0,0);},
+  cvintro:()=>{cvLog=false; renderToday(); window.scrollTo(0,0);},
+  cvstep:d=>cvStep(d),
+  cvset:d=>{tick(+d.i,+d.j); window.scrollTo(0,0);},
+  cvskiprest:()=>{stopRest(); renderToday(); window.scrollTo(0,0);},
+  cvundo:d=>{const x=S.draft&&S.draft.ex[+d.i]; if(!x) return; let k=-1; x.sets.forEach((s,q)=>{if(s.done) k=q;}); if(k<0) return;
+    x.sets[k].done=false; if(rest&&rest.i===+d.i) stopRest(); save(); renderToday(); window.scrollTo(0,0); toast("Set undone");},
+  cvskipex:d=>{const x=S.draft&&S.draft.ex[+d.i]; if(!x) return; x.skip=true; cvI=null; cvLog=false; save(); renderToday(); window.scrollTo(0,0); toast(`${x.name} skipped today. Tap it to do it after all.`);},
   ok:()=>{const f=pendingOk; pendingOk=null; closeSheet(); f&&f();},
 };
 document.addEventListener("click",ev=>{
@@ -2915,7 +3132,7 @@ document.addEventListener("change",ev=>{
   if(t.dataset.f!=="w"||!S.draft) return;
   const i=+t.dataset.i, j=+t.dataset.j, x=S.draft.ex[i]; if(!x) return;
   for(let k=j+1;k<x.sets.length;k++){ if(x.sets[k].done||x.sets[k].side!==x.sets[j].side) continue; x.sets[k].w=t.value; const el=document.querySelector(`input[data-f="w"][data-i="${i}"][data-j="${k}"]`); if(el) el.value=t.value; }
-  if(j===0){const wu=document.querySelector(`#ex${i} .warm`), html=warmHTML(x,i); if(wu) wu.outerHTML=html||""; else if(html) document.querySelector(`#ex${i} .sets`).insertAdjacentHTML("beforebegin",html);}
+  if(j===0){const wu=document.querySelector(`#ex${i} .warm`), html=warmHTML(x,i); if(wu) wu.outerHTML=html||""; else if(html){const st=document.querySelector(`#ex${i} .sets`); if(st) st.insertAdjacentHTML("beforebegin",html);}}
   save();
 });
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&sheetKind) closeSheet();});
