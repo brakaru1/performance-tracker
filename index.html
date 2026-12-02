@@ -469,7 +469,6 @@ html.cv.cv-xl{--u:1.3125rem}
 .cv body{font-size:var(--u);line-height:1.5}
 .cv h1{font-size:calc(var(--u)*1.75)} .cv h2{font-size:calc(var(--u)*1.3)} .cv h3{font-size:calc(var(--u)*1.1)}
 .cv .small,.cv .eyebrow,.cv .note,.cv .dose,.cv .choice small,.cv .science,.cv .link,.cv .lines li,.cv .why,.cv .toast{font-size:var(--u)}
-.cv .label{font-size:calc(var(--u)*.85);letter-spacing:.03em}
 .cv .choice b,.cv .choice.sm b{font-size:calc(var(--u)*1.05)}
 .cv .btn{min-height:56px;font-size:var(--u)} .cv .btn.sm{min-height:48px}
 .cv .tabbar button{font-size:calc(var(--u)*.8);font-weight:600} .cv .tabbar .ico{width:24px;height:24px}
@@ -563,6 +562,26 @@ body.cv-ex .restbar{display:none}
 .cv-stats b{font:600 calc(var(--u)*1.7)/1 var(--mono)} .cv-stats span{font-size:var(--u);color:var(--ink-2);line-height:1.3}
 .cv .prof-head h1{font-size:calc(var(--u)*1.75)} .cv .sync-st{font-size:var(--u)}
 .cv-list .choice{min-height:72px}
+/* Clear view: sign-in, questions, overview, past sessions, forms, sheets */
+.cv-big-toggle{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 18px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--ink);font-size:17px;font-weight:600;align-self:center}
+.cv-big-toggle .aa{font:700 15px/1 var(--font)} .cv-big-toggle .aa b{font-size:21px}
+.cv .cv-big-toggle{font-size:var(--u)}
+.cv .welcome .lede,.cv .fine,.cv .lede{font-size:var(--u)} .cv .signin h1{font-size:calc(var(--u)*2.4)}
+.cv .ob-steps i{height:6px}
+.cv .big-seg button b{font-size:calc(var(--u)*1.4)} .cv .big-seg button span{font-size:var(--u)}
+.cv .big-seg.days7{grid-template-columns:repeat(4,minmax(0,1fr))} .cv .big-seg button{min-height:72px}
+.cv .hset{font-size:var(--u)} .cv .hset b{font-size:var(--u)}
+.cv .num-in input{font-size:calc(var(--u)*1.2)} .cv .num-in span,.cv .setrow .sn,.cv .setrow .x{font-size:var(--u)}
+.cv .label,.cv .sheet .label,.cv .sec-t{font-size:var(--u);text-transform:none;letter-spacing:0;color:var(--ink);font-weight:700}
+.cv .tip{width:32px;height:32px;font-size:calc(var(--u)*.8)}
+.cv .lines small,.cv .npday h4,.cv .tday-meta .mono{font-size:var(--u)}
+.cv .uh{font-size:var(--u)} .cv .uin>span,.cv .textin{font-size:var(--u)}
+.cv .sheet .small a,.cv .fine a,.cv .sheet .center a{display:inline-block;padding:13px 4px;color:var(--ink)}
+.cv input[type=text],.cv textarea,.cv .field input,.cv .field textarea{font-size:var(--u)}
+.cv .pill{font-size:var(--u);height:auto;min-height:30px;padding:2px 12px}
+body[data-view=onboard] .cv-main{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.cv .badge>span:last-child{font-size:var(--u)}
+.cv-set-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font:500 var(--u)/1.4 var(--mono)}
 </style>
 </head>
 <body>
@@ -1538,6 +1557,61 @@ function cvProfile(){
     <p class="ink2 center"><a href="privacy.html" style="color:var(--ink)">Privacy notice</a></p>`;
 }
 
+
+/* ---------- Clear view: the rest (questions, overview, past sessions) ---------- */
+const cvToggleBtn=()=>`<button class="cv-big-toggle" data-act="cvtoggle" aria-pressed="${!!prefs.clear}"><span class="aa" aria-hidden="true">A<b>A</b></span>${prefs.clear?"Use standard size":"Bigger text (Clear view)"}</button>`;
+const CV_GOAL={strength:"Lift heavier",hypertrophy:"Bigger, stronger muscles",athletic:"Faster and stronger for your sport",general:"Feel fitter and healthier",fatloss:"Lose fat, keep your strength"};
+function cvOverview(b){
+  const list=phasesFor(b.weeks), n=b.days.length, ok=pickDays.length===n, sel=pickDays.slice().sort((a,c)=>a-c);
+  const push=list.map((x,i)=>x==="Push"?i+1:0).filter(Boolean), last=push[0]-1;
+  let html=`<div class="head"><p class="eyebrow">Your plan is ready</p><h1>Here's your block</h1><p class="ink2">Change anything you like, or start as it is.</p></div>
+    <section class="card"><h2>${esc(GOALS[b.goal].label)}: ${b.weeks} weeks</h2>
+      <div class="cv-weeks" style="--n:${b.weeks}" aria-hidden="true">${list.map(x=>`<i class="${x}"></i>`).join("")}</div>
+      <p>Week${last>1?"s":""} 1${last>1?`–${last}`:""}: steady, hard work.<br>Week${push.length>1?"s":""} ${push.join(" and ")}: your hardest.<br>Week ${b.weeks}: easy, to recover.</p>
+      <div class="field-row"><b>Length</b><div class="stepper"><button data-act="weeks" data-v="-1" ${b.weeks<=3?"disabled":""} aria-label="Shorter">−</button><span>${b.weeks}</span><button data-act="weeks" data-v="1" ${b.weeks>=12?"disabled":""} aria-label="Longer">+</button></div></div></section>
+    ${S.user.days>=7?`<div class="note">${ico("info")}<div>6 lifting days and 1 rest day. Your muscles rebuild on the day off.</div></div>`:""}
+    <section class="card"><h2>Which days will you train?</h2><p>Pick ${n}. Miss one and the plan just moves on.</p>${dayPicker(pickDays)}
+      <p class="ink2">${ok?sel.map(i=>WD[i]).join(", "):`${pickDays.length} of ${n} picked`}</p></section>`;
+  html+=b.days.map((d,di)=>`<section class="card"><div class="row between"><h2>${esc(d.name)}</h2>${ok?`<span class="pill">${WD[sel[di]]}</span>`:""}</div>
+    <ul class="cv-exl">${d.ex.map((e,ei)=>`<li><button data-act="editex" data-d="${di}" data-e="${ei}"><span class="grow"><b>${esc(exName(e.key))}</b><small>${e.sets} sets of ${e.lo}–${e.hi} reps</small></span>${ico("right")}</button></li>`).join("")}</ul>
+    <button class="add-ex" data-act="addex" data-d="${di}">+ Add an exercise</button></section>`).join("");
+  html+=`<p class="ink2 center">Tap an exercise to change it. You can change all of this later.</p>
+    <button class="cv-main" data-act="startblock" ${ok?"":"disabled"} style="${ok?"":"opacity:.45"}">${ok?`Start week 1${ico("right")}`:`Pick ${n} days to start`}</button>
+    <button class="cv-link" data-act="obredo">Change my answers</button>`;
+  return html;
+}
+function cvHistory(){
+  const blocks=S.blocks.slice().reverse().filter(b=>S.sessions.some(s=>s.blockId===b.id));
+  let html=`<div class="cv-top"><button class="cv-back" data-act="histback">${ico("left")}Progress</button></div>
+    <div class="head"><h1>Past sessions</h1><p class="ink2">Newest first. Tap one to see it or fix a mistake.</p></div>`;
+  if(!blocks.length) html+=`<section class="card"><p>No sessions yet.</p></section>`;
+  blocks.forEach(b=>{
+    const ss=S.sessions.filter(s=>s.blockId===b.id).sort((a,c)=>a.date===c.date?(c.finishedAt||0)-(a.finishedAt||0):a.date<c.date?1:-1);
+    html+=`<h2>${b.status==="active"?"This block":`${esc(GOALS[b.goal].label)} block, ${fmtDate(b.startDate)}`}</h2><ul class="cv-list">${ss.map(s=>{const sets=setsOf(s.id);
+      return `<li><button class="cv-item${s.skipped?" done":""}" data-act="histopen" data-v="${s.id}"><span class="grow"><b>${esc(s.dayName)}</b><small>${dayTxt(s.date)}</small></span><span class="st">${s.skipped?"Skipped":`${sets.length} sets`}</span>${ico("right")}</button></li>`;}).join("")}</ul>`;
+  });
+  return html;
+}
+function cvHistSession(s){
+  const ed=!!histEdit, sets=ed?histEdit:setsOf(s.id);
+  let html=`<div class="cv-top">${ed?`<button class="cv-back" data-act="histcancel">${ico("x")}Cancel</button>`:`<button class="cv-back" data-act="histlist">${ico("left")}All sessions</button>`}</div>
+    <div class="head"><h1>${esc(s.dayName)}</h1><p class="ink2">${dayTxt(s.date)} · week ${s.week}${s.skipped?" · skipped":""}</p></div>`;
+  if(s.skipped) html+=`<section class="card"><p>You skipped this session. Deleting it puts it back in your plan.</p></section>`;
+  if(ed) html+=`<p class="ink2">Change a number, add a set you forgot, or remove one. Then tap Save.</p>`;
+  html+=histGroups(sets).map(g=>`<section class="card"><h2>${esc(g.name)}</h2>
+    ${ed?`<div class="sets">${g.rows.map(({x,k},j)=>`<div class="setrow${g.power?" power":""}"><span class="sn">${x.side?`${x.idx}<i>${x.side}</i>`:j+1}</span>
+        ${g.power?"":`<label class="num-in"><input type="number" inputmode="decimal" step="0.5" min="0" data-hf="w" data-k="${k}" value="${esc(x.w)}" placeholder="BW" aria-label="Set ${j+1} weight in kg"><span>kg</span></label><span class="x">×</span>`}
+        <label class="num-in"><input type="number" inputmode="numeric" min="1" data-hf="r" data-k="${k}" value="${esc(x.r)}" aria-label="Set ${j+1} reps"><span>reps</span></label>
+        <button class="tick del" data-act="histdel" data-k="${k}" aria-label="Delete set ${j+1}">${ico("x")}</button></div>`).join("")}</div>
+      <button class="add-ex" data-act="histadd" data-k="${g.rows[g.rows.length-1].k}">+ Add a set</button>`
+    :`<ul class="cv-set-list">${g.rows.map(({x},j)=>`<li>Set ${x.side?`${x.idx} ${x.side==="L"?"left":"right"}`:j+1}: ${g.power?"":`${+x.w?kg(x.w)+" kg":"bodyweight"} × `}${x.r}${g.power?" reps":""}</li>`).join("")}</ul>`}
+    </section>`).join("");
+  if(ed) html+=`<button class="cv-main" data-act="histsave">Save changes${ico("check")}</button><button class="cv-sec" data-act="histdelsess" style="color:var(--bad)">Delete this session</button>`;
+  else if(s.skipped) html+=`<button class="cv-sec" data-act="histdelsess" style="color:var(--bad)">Delete this session</button>`;
+  else html+=`<button class="cv-sec" data-act="histedit">Fix a mistake</button>`;
+  return html;
+}
+
 /* =====================================================================
    RENDER
    ===================================================================== */
@@ -1812,6 +1886,7 @@ function renderWelcome(){
       <p class="lede">A free plan that sets your weights every session, and tells you why.</p></div>
     ${inviteTok?`<div class="note">${ico("partners")}<div><b>You've been invited to train together.</b> Sign in to see it.</div></div>`:""}
     ${window.supabase?"":`<div class="note">${ico("info")}<div>Connect to the internet to sign in. After that, the app works offline.</div></div>`}
+    ${cvToggleBtn()}
     <button class="btn primary lg block gbtn" data-act="signin">${GOOGLE_G}Continue with Google</button>
     <p class="fine">By continuing you agree to the <a href="privacy.html">privacy notice</a>.</p>
   </div>`);
@@ -1856,11 +1931,11 @@ function renderOnboard(){
   const choice=(f,v,label,desc)=>`<button class="choice${ob[f]===v?" on":""}" data-act="ob" data-f="${f}" data-v="${v}" aria-pressed="${ob[f]===v}"><span class="grow"><b>${esc(label)}</b>${desc?`<small>${esc(desc)}</small>`:""}</span><span class="radio">${ico("check")}</span></button>`;
   let body="";
   if(st===0) body=`<div class="head">${ob.mode==="replan"?`<p class="eyebrow">New block</p><h1>What's the goal for this block?</h1><p class="lede">Your history stays. Weights carry over from what you've lifted.</p>`
-      :`<p class="eyebrow">Let's build your first training block</p><h1>What's your main goal?</h1><p class="lede">Four quick questions. Then you'll see exactly what to lift today, and why.</p>`}</div>
-    <div class="stack">${Object.entries(GOALS).map(([k,g])=>choice("goal",k,g.label,g.desc)).join("")}</div>`;
+      :`<p class="eyebrow">Let's build your first training block</p><h1>What's your main goal?</h1><p class="lede">${prefs.clear?"4 quick questions.":"Four quick questions. Then you'll see exactly what to lift today, and why."}</p>`}</div>
+    <div class="stack">${Object.entries(GOALS).map(([k,g])=>choice("goal",k,g.label,prefs.clear?CV_GOAL[k]:g.desc)).join("")}</div>${ob.mode==="replan"?"":cvToggleBtn()}`;
   if(st===1) body=`<div class="head"><h1>How many days a week can you train?</h1><p class="lede">Pick what you can keep up, even on a busy week. Three is a great start.</p></div>
     <div class="big-seg days7">${[1,2,3,4,5,6,7].map(n=>`<button class="${ob.days===n?"on":""}" data-act="ob" data-f="days" data-v="${n}" aria-pressed="${ob.days===n}"><b>${n}</b><span>${n===1?"day":"days"}</span></button>`).join("")}</div>
-    <p class="small muted">1–3 days: full-body sessions, so every muscle gets trained each time. 4+ days: each session focuses on part of the body.</p>`;
+    ${prefs.clear?"":`<p class="small muted">1–3 days: full-body sessions, so every muscle gets trained each time. 4+ days: each session focuses on part of the body.</p>`}`;
   if(st===2) body=`<div class="head"><h1>How much lifting have you done?</h1><p class="lede">This sets your exercises and rep ranges. You can change it later.</p></div>
     <div class="stack">${Object.entries(EXP).map(([k,x])=>choice("exp",k,x.label,x.desc)).join("")}</div>`;
   if(st===3) body=`<div class="head"><h1>Where do you train?</h1><p class="lede">No gym? Every exercise has a home version.</p></div>
@@ -1886,6 +1961,7 @@ function finishOb(){
 
 /* ---------- block overview: after onboarding, before the first session ---------- */
 function renderOverview(b){
+  if(prefs.clear){setApp(cvOverview(b)); return;}
   const g=GOALS[b.goal], list=phasesFor(b.weeks), n=b.days.length, ok=pickDays.length===n, sel=pickDays.slice().sort((a,c)=>a-c);
   const pushW=list.filter(x=>x==="Push").length, buildW=list.filter(x=>x==="Build").length;
   let html=`<div class="head"><p class="eyebrow">Your plan is ready</p><h1>Here's your block</h1>
@@ -1954,6 +2030,10 @@ function todayBody(){
   const done=blockSessions(b,true), lastS=done[done.length-1];
   if(lastS&&lastS.date===today()&&!lastS.skipped&&!showNext){
     const d=getDraft();
+    if(prefs.clear){const n=plan(b).next;
+      setApp(nudgeHTML()+`<div class="cv-done">${ico("check")}Done for today</div><div class="head"><h1>${esc(lastS.dayName)} is in the book.</h1><p class="ink2">${sessionLine(lastS)}</p></div>
+        ${weekStrip(b)}<section class="card"><h2>Next: ${esc(d.dayName)}</h2>${n?`<p class="ink2">${dayTxt(n)}</p>`:""}<ul class="cv-set-list" style="font-family:var(--font)">${d.ex.map(x=>`<li>${esc(x.name)}</li>`).join("")}</ul></section>
+        <button class="cv-sec" data-act="shownext">See the next session now</button>`); return;}
     let html=nudgeHTML()+weekHeader(b,p);
     html+=`<section class="card inverse"><p class="eyebrow muted">${ico("check")} Done for today</p><h2>${esc(lastS.dayName)} is in the book.</h2>
       <p class="muted small">${sessionLine(lastS)}</p></section>
@@ -2586,6 +2666,7 @@ const volOf=sets=>sets.filter(x=>!x.power).reduce((a,x)=>a+(+x.w||0)*(+x.r||0),0
 const keepY=f=>{const y=window.scrollY; noAnim=true; try{f();}finally{noAnim=false;} window.scrollTo(0,y);};
 function renderHistory(){
   if(hist.sid){renderHistSession(); return;}
+  if(prefs.clear){setApp(cvHistory()); return;}
   const blocks=S.blocks.slice().reverse().filter(b=>S.sessions.some(s=>s.blockId===b.id));
   let html=`<div><button class="btn sm" data-act="histback">${ico("left")} Progress</button></div>
     <div class="head"><p class="eyebrow">History</p><h1>Past sessions</h1><p class="small ink2">Newest first. Tap a session to see every set, or to fix a typo.</p></div>`;
@@ -2606,6 +2687,7 @@ function renderHistory(){
 function histGroups(sets){const m=new Map(); sets.forEach((x,k)=>{const id=x.exKey+"|"+x.exName; if(!m.has(id)) m.set(id,{name:x.exName,power:x.power,main:x.main,rows:[]}); m.get(id).rows.push({x,k});}); return [...m.values()];}
 function renderHistSession(){
   const s=S.sessions.find(z=>z.id===hist.sid); if(!s){hist={sid:null}; renderHistory(); return;}
+  if(prefs.clear){setApp(cvHistSession(s)); return;}
   const ed=!!histEdit, sets=ed?histEdit:setsOf(s.id);
   let html=`<div class="row between">${ed?`<button class="btn sm" data-act="histcancel">Cancel</button>`:`<button class="btn sm" data-act="histlist">${ico("left")} All sessions</button>`}
       ${!ed&&!s.skipped?`<button class="btn sm" data-act="histedit">Edit</button>`:""}</div>
@@ -3297,6 +3379,7 @@ const ACT={
     <button class="cv-sec" data-act="cvnpremove" style="color:var(--bad)">${ico("x")}Remove the plan</button>`,"cvnp"),
   cvnpremove:()=>askConfirm("Remove your next block?","You can plan it again any time before this block ends.","Yes, remove it",()=>{S.nextPlan=null; save(); keepY(render); toast("Next block removed");},true),
   cvcharts:()=>{cvCharts=!cvCharts; keepY(render);},
+  cvtoggle:()=>{prefs.clear=!prefs.clear; try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));}catch(e){} cvI=null; cvLog=false; applyTheme(); render(); toast(prefs.clear?"Clear view is on: bigger text and buttons":"Standard size");},
   ok:()=>{const f=pendingOk; pendingOk=null; closeSheet(); f&&f();},
 };
 document.addEventListener("click",ev=>{
