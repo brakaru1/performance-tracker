@@ -2667,9 +2667,9 @@ function renderProgress(){
       const fullWeeks=[...new Set(ss.map(s=>s.week))].filter(w=>ss.filter(s=>s.week===w).length>=b.days.length).length;
       tiles=`${sessTile}<div class="stat"><span class="k">Full weeks</span><span class="v">${fullWeeks}</span><span class="d">every session done</span></div>`;
     }
+    html+=blockSummary(b,p.finished?"Block complete":"This block so far");   // first: what most people want to see
     html+=`<div class="grid2">${tiles}</div>`;
     html+=chartsFor(b);
-    html+=blockSummary(b,p.finished?"Block complete":"This block so far");
   }
   const nS=S.sessions.length;
   if(nS) html+=`<button class="choice sm" data-act="history"><span class="grow"><b>Past sessions</b><small>${nS} session${nS>1?"s":""} · see every set, or fix a typo</small></span>${ico("right")}</button>`;
