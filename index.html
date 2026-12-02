@@ -748,9 +748,9 @@ function repsFor(goal,exp,main){const r=(REPS[goal]||REPS.general)[exp==="interm
 
 // three phases only
 const PHASES={
-  Build:{rir:"2–3",tip:"tank",line:"Steady, hard work. Leave 2–3 reps in the tank and add a rep or a little weight each session."},
-  Push:{rir:"1–2",tip:"push",line:"Your hardest week. Same plan, but take each set closer to your limit: 1–2 reps left in the tank."},
-  Deload:{rir:"4+",tip:"deload",line:"Easy week. Same weights, half the sets. Fatigue drops so the strength you built can show."},
+  Build:{rir:"2–3",tip:"tank",line:"Stop each set with 2–3 reps left in the tank."},
+  Push:{rir:"1–2",tip:"push",line:"Hardest week: stop with 1–2 reps left."},
+  Deload:{rir:"4+",tip:"deload",line:"Easy week: same weights, half the sets."},
 };
 // e.g. 6 weeks = Build ×3, Push ×2, Deload
 function phasesFor(weeks){
@@ -2059,8 +2059,8 @@ function todayBody(){
   }
   const d=getDraft();
   if(prefs.clear){setApp(cvToday(b,p,d)); return;}
-  let html=nudgeHTML()+weekHeader(b,p,d.dayName,`Session ${p.di+1} of ${p.d} this week · ${d.ex.length} exercises${(n=>n&&n!==today()?` · planned for ${WD[wdOf(n)]}`:"")(plan(b).next)}`);
-  if(!S.sessions.length&&!draftDirty()) html+=`<div class="note">${ico("info")}<div><b>How this works:</b> weights and reps are filled in for you. Lift, change the numbers if you need to, and tap ✓. Next time, the app works out what's next and tells you why.</div></div>`;
+  let html=nudgeHTML()+weekHeader(b,p,d.dayName,`Session ${p.di+1}/${p.d} this week · Next workout: ${(n=>!n||n===today()?"today":WD[wdOf(n)])(plan(b).next)}`);
+  if(!S.sessions.length&&!draftDirty()) html+=`<div class="note">${ico("info")}<div>Weights are filled in for you. Lift, then tap ✓.</div></div>`;
   html+=d.ex.map((x,i)=>exOpen(d,i)?exCard(x,i):exMini(x,i)).join("");
   html+=`<button class="link" data-act="skip">Can't train this one? Skip it</button>`;
   setApp(html);
