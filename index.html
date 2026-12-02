@@ -581,6 +581,12 @@ body.cv-ex .restbar{display:none}
 body[data-view=onboard] .cv-main{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 .cv .badge>span:last-child{font-size:var(--u)}
 .cv-set-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font:500 var(--u)/1.4 var(--mono)}
+/* question pages: everything centred (the tick shows on the chosen card instead of a radio) */
+.ob{display:flex;flex-direction:column;gap:14px;text-align:center}
+.ob .head{align-items:center} .ob .lede{margin:0 auto} .ob .eyebrow{justify-content:center}
+.ob .choice{justify-content:center;text-align:center} .ob .choice .grow{flex:1} .ob .choice .radio{display:none}
+.ob .big-seg.days7{display:flex;flex-wrap:wrap;justify-content:center} .ob .big-seg.days7 button{flex:0 0 calc(25% - 6px)}
+.ob .choice.on{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)} .ob .choice.on small{color:color-mix(in srgb,var(--btn-ink) 75%,transparent)}
 </style>
 </head>
 <body>
@@ -1941,8 +1947,8 @@ function setApp(html){const a=$("#app"); if(noAnim){a.innerHTML=html; return;} a
 function renderOnboard(){
   if(ob.mode==="new"&&ob.step===0&&!prefs.cvAsked){   // asked once, before the questions; Training settings can change it later
     const opt=(v,label,sub,big)=>`<button class="choice" data-act="cvpick" data-v="${v?1:0}"><span class="grow"><b${big?' style="font-size:22px"':""}>${label}</b><small${big?' style="font-size:18px"':""}>${sub}</small></span><span class="radio">${ico("check")}</span></button>`;
-    setApp(`<div class="head"><h1>How should the app look?</h1><p class="lede">You can change this any time in Settings.</p></div>
-      <div class="stack">${opt(false,"Standard","More detail, charts and the training science behind each number.")}${opt(true,"Clear view","Bigger text, plain words, one exercise at a time. Easiest if phones and apps aren't your thing.",true)}</div>`);
+    setApp(`<div class="ob"><div class="head"><h1>How should the app look?</h1><p class="lede">You can change this any time in Settings.</p></div>
+      <div class="stack">${opt(false,"Standard","More detail, charts and the training science behind each number.")}${opt(true,"Clear view","Bigger text, plain words, one exercise at a time. Easiest if phones and apps aren't your thing.",true)}</div></div>`);
     return;
   }
   const st=ob.step, steps=`<div class="ob-steps">${[0,1,2,3].map(i=>`<i class="${i<st?"done":i===st?"now":""}"></i>`).join("")}</div>`;
@@ -1960,7 +1966,7 @@ function renderOnboard(){
     <div class="stack">${Object.entries(EXP).map(([k,x])=>choice("exp",k,x.label,x.desc)).join("")}</div>`;
   if(st===3) body=`<div class="head"><h1>Where do you train?</h1><p class="lede">No gym? Every exercise has a home version.</p></div>
     <div class="stack">${Object.entries(EQUIP).map(([k,x])=>choice("equip",k,x.label,x.desc)).join("")}</div>`;
-  setApp(`${steps}${nav}${body}`);
+  setApp(`${steps}${nav}<div class="ob">${body}</div>`);
 }
 function obPick(f,v){
   ob[f]=f==="days"?+v:v; render();
