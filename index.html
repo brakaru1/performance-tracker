@@ -1887,10 +1887,10 @@ window.addEventListener("offline",paintSync);
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") syncNow(true); else {syDiff(); syncNow(false);} });
 
 function accountCard(why){
-  return `<section class="card acct"><h3>${why==="partners"?"Sign in to train with friends":"Your training is only on this phone"}</h3>
-    <p class="ink2">${why==="partners"?"Partners need an account, so you can see each other's week and cheer each other on.":"Sign in with Google to keep it safe if you lose or change your phone, use it on more than one device, and train with friends."}</p>
+  return `<section class="card acct"><h3>${why==="partners"?"Sign in to train with friends":"Saved on this phone only"}</h3>
+    <p class="ink2">${why==="partners"?"See each other's week and cheer each other on.":"Sign in to back it up, use any device, and train with friends."}</p>
     <button class="btn primary block gbtn" data-act="signin">${GOOGLE_G}Continue with Google</button>
-    <p class="small muted">Everything you've logged moves to your account. Nothing is lost.</p></section>`;
+    <p class="small muted">Everything you've logged comes with you.</p></section>`;
 }
 function renderWelcome(){
   document.body.dataset.view="onboard"; renderTop(true); $("#tabbar").innerHTML="";
