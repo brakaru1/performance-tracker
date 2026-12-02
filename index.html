@@ -139,6 +139,7 @@ body[data-view=onboard] .tabbar{display:none}
 .signin .lede{font-size:18px;line-height:1.45;color:var(--ink-2);margin:0;max-width:30ch}
 .signin .fine{text-align:center;margin:0}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:12px}
+.acct .gbtn{min-height:52px}
 .gbtn svg{width:20px;height:20px;background:#fff;border-radius:50%;padding:2px;box-sizing:content-box}
 .fine{font-size:13px;color:var(--muted);text-align:center}
 .fine a{color:var(--ink-2)}
@@ -1544,15 +1545,16 @@ function cvProfile(){
   const go=(act,tl,sub,cls)=>`<button class="choice${cls?" "+cls:""}" data-act="${act}"><span class="grow"><b>${tl}</b>${sub?`<small>${sub}</small>`:""}</span>${ico("right")}</button>`;
   return `<div class="cv-top"><button class="cv-back" data-act="profback">${ico("left")}Back</button></div>
     <div class="prof-head">${avatar(m.avatar_path,nm,104,"big")}<h1>${esc(nm||"You")}</h1>${m.username?`<p class="ink2">@${esc(m.username)}</p>`:""}${u.goal?`<p class="ink2">${esc(GOALS[u.goal].label)}${m.sport?` · ${esc(m.sport)}`:""}</p>`:""}</div>
+    ${auth?"":accountCard()}
     <div class="cv-stats"><div><b>${logged}</b><span>Sessions done</span></div><div><b>${done}</b><span>Blocks finished</span></div>
       <div><b>${st.best||0}</b><span>Best run of full weeks</span></div><div><b>${prs}</b><span>New bests this block</span></div></div>
     <div class="cv-list">
       ${go("trainset","Training settings","Goal, days, equipment, Clear view")}
-      ${go("pfedit",meDone()?"Edit profile":"Make your profile",meDone()?"Photo, name, bio":"So partners know it's you")}
+      ${auth?go("pfedit",meDone()?"Edit profile":"Make your profile",meDone()?"Photo, name, bio":"So partners know it's you"):""}
       ${meDone()?sw("share_training",m.share_training,"Share my training","Partners see which days you train",!m.is_adult)+sw("share_prs",m.share_prs,"Share my wins","Partners see your new bests",!m.is_adult):""}
     </div>
     ${auth?`<p class="ink2">Signed in as ${esc(auth.email||auth.name||"you")}</p><p class="sync-st" id="syncSt" role="status">${syncHTML()}</p>`:""}
-    <button class="cv-sec" data-act="signout">Sign out</button>
+    ${auth?`<button class="cv-sec" data-act="signout">Sign out</button>`:""}
     <button class="cv-sec" data-act="reset" style="color:var(--bad)">Reset everything</button>
     <p class="ink2 center"><a href="privacy.html" style="color:var(--ink)">Privacy notice</a></p>`;
 }
@@ -1620,6 +1622,10 @@ function cvHistSession(s){
    still opens at the gym with no signal. It's only cleared by Sign out (or Supabase signing
    the user out), never by being offline. */
 const SB_URL="https://fdmungjgillgaggkejkx.supabase.co", SB_KEY="sb_publishable_7RpK1-_ZShZui4YGJFqFeA_uS9EfvyV";
+// guest = using the app without an account (localStorage pt_guest). Training stays on this phone only.
+const GUEST_KEY="pt_guest";
+let guest=(()=>{try{return localStorage.getItem(GUEST_KEY)==="1";}catch(e){return false;}})();
+function setGuest(v){guest=!!v; try{v?localStorage.setItem(GUEST_KEY,"1"):localStorage.removeItem(GUEST_KEY);}catch(e){}}
 const AUTH_KEY="pt_auth", IS_LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 let sb=null, auth=(()=>{try{return JSON.parse(localStorage.getItem(AUTH_KEY))||null;}catch(e){return null;}})();
 function setAuth(a){auth=a; try{a?localStorage.setItem(AUTH_KEY,JSON.stringify(a)):localStorage.removeItem(AUTH_KEY);}catch(e){}}
@@ -1635,6 +1641,7 @@ function initAuth(){
   });
 }
 async function onSignedIn(){
+  setGuest(false);
   if(/[?&](code|error)=/.test(location.search)) history.replaceState(null,"",location.pathname);
   if(S.user&&!S.user.name&&auth.name){S.user.name=auth.name.split(" ")[0]; save();}
   syStart(); window.scrollTo(0,0);
@@ -1879,6 +1886,12 @@ window.addEventListener("online",()=>syncNow(true));
 window.addEventListener("offline",paintSync);
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") syncNow(true); else {syDiff(); syncNow(false);} });
 
+function accountCard(why){
+  return `<section class="card acct"><h3>${why==="partners"?"Sign in to train with friends":"Your training is only on this phone"}</h3>
+    <p class="ink2">${why==="partners"?"Partners need an account, so you can see each other's week and cheer each other on.":"Sign in with Google to keep it safe if you lose or change your phone, use it on more than one device, and train with friends."}</p>
+    <button class="btn primary block gbtn" data-act="signin">${GOOGLE_G}Continue with Google</button>
+    <p class="small muted">Everything you've logged moves to your account. Nothing is lost.</p></section>`;
+}
 function renderWelcome(){
   document.body.dataset.view="onboard"; renderTop(true); $("#tabbar").innerHTML="";
   setApp(`<div class="welcome signin">
@@ -1887,7 +1900,9 @@ function renderWelcome(){
     ${inviteTok?`<div class="note">${ico("partners")}<div><b>You've been invited to train together.</b> Sign in to see it.</div></div>`:""}
     ${window.supabase?"":`<div class="note">${ico("info")}<div>Connect to the internet to sign in. After that, the app works offline.</div></div>`}
     ${cvToggleBtn()}
-    <button class="btn primary lg block gbtn" data-act="signin">${GOOGLE_G}Continue with Google</button>
+    <div class="stack" style="gap:10px"><button class="btn primary lg block" data-act="guest">Start now, no account needed</button>
+      <button class="btn lg block gbtn" data-act="signin">${GOOGLE_G}Continue with Google</button>
+      <p class="fine">Sign in with Google to keep your training safe across phones and to train with friends. You can do it later.</p></div>
     <p class="fine">By continuing you agree to the <a href="privacy.html">privacy notice</a>.</p>
   </div>`);
 }
@@ -1901,7 +1916,7 @@ function render(){
   barFinish=false; renderMain(); paintRest(); if(avWant.size) setTimeout(loadAvatars,0);
 }
 function renderMain(){
-  if(!auth){renderWelcome(); return;}
+  if(!auth&&!guest){renderWelcome(); return;}
   if(importAsk){renderImport(); return;}
   if(wantInvite()){renderInvite(); return;}
   const onb=!S.user||!!ob, b=onb?null:B(), setup=!!(b&&b.setup);
@@ -2289,7 +2304,7 @@ let wakeLock=null, wakeBusy=false;
 async function wakeSync(){
   if(wakeBusy) return; wakeBusy=true;
   try{
-    const want=prefs.screenOn&&canWake&&document.visibilityState==="visible"&&!!auth&&!!S.draft&&(draftDirty()||!!rest);
+    const want=prefs.screenOn&&canWake&&document.visibilityState==="visible"&&(!!auth||guest)&&!!S.draft&&(draftDirty()||!!rest);
     if(want&&!wakeLock){ wakeLock=await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release",()=>{wakeLock=null;}); }
     else if(!want&&wakeLock){ const w=wakeLock; wakeLock=null; await w.release(); }
   }catch(e){ wakeLock=null; }
@@ -2913,8 +2928,9 @@ function renderProfile(){
       <h1>${esc(nm||"You")}</h1>${m.username?`<p class="mono muted">@${esc(m.username)}</p>`:""}
       <p class="chips">${u.goal?`<span>${esc(GOALS[u.goal].label)}</span>`:""}${m.sport?`<span>${esc(m.sport)}</span>`:""}</p>
       ${m.bio?`<p class="ink2">${esc(m.bio)}</p>`:""}
-      ${meDone()?"":`<button class="btn primary block" data-act="pfedit">Make your profile</button><p class="small muted">${online()?"Add a photo and a username so training partners know it's you.":"Connect to the internet to make your profile."}</p>`}
+      ${meDone()||!auth?"":`<button class="btn primary block" data-act="pfedit">Make your profile</button><p class="small muted">${online()?"Add a photo and a username so training partners know it's you.":"Connect to the internet to make your profile."}</p>`}
     </div>
+    ${auth?"":accountCard()}
     <section><h3 class="sec-t">Earned in training</h3><div class="badges">
       ${badge("flag","k",done,`Block${done===1?"":"s"} finished`)}${badge("check","g",logged,`Session${logged===1?"":"s"} logged`)}
       ${badge("flame","o",st.best?`${st.best} wk`:"0",`Best streak of full weeks`)}${badge("progress","b",prs,`New best${prs===1?"":"s"} this block`)}</div></section>
@@ -2925,7 +2941,7 @@ function renderProfile(){
     <section><h3 class="sec-t">Training and this phone</h3>
       <button class="btn block" data-act="trainset">Goal, days, equipment and settings</button>
       ${auth?`<p class="ink2 small">Signed in as ${esc(auth.email||auth.name||"you")}</p><p class="sync-st" id="syncSt" role="status">${syncHTML()}</p>`:""}
-      <button class="btn block" data-act="signout">Sign out</button>
+      ${auth?`<button class="btn block" data-act="signout">Sign out</button>`:""}
       <button class="btn block danger" data-act="reset">Reset everything</button>
       <p class="small muted center">v0.5 · <a href="privacy.html">Privacy</a></p></section>`);
   loadAvatars();
@@ -3000,7 +3016,7 @@ function socTick(){ if(Date.now()-(socTick.at||0)<60000) return; socTick.at=Date
 function renderPartners(){
   let h=`<div class="phead"><div class="head"><p class="eyebrow">Week of ${fmtDate(mondayOf(today()))}</p><h1>Partners</h1></div>
     ${canSocial()&&online()?`<button class="btn primary sm" data-act="invite">${ico("plus")} Invite</button>`:""}</div>`;
-  if(!auth){setApp(h); return;}
+  if(!auth){setApp(h+accountCard("partners")); return;}
   if(!meDone()){setApp(h+`<section class="card"><h3>Make your profile first</h3><p class="ink2">Training partners see your photo and name, so you need a profile before you can invite anyone.</p>
     <button class="btn primary block" data-act="pfedit" ${online()?"":"disabled"}>Make your profile</button>${online()?"":`<p class="small muted">Connect to the internet to make your profile.</p>`}</section>`); return;}
   if(!SOC.me.is_adult){setApp(h+`<section class="card"><h3>Partners are for adults</h3><p class="ink2">If you're 18 or older, edit your profile and tick the box.</p><button class="btn block" data-act="pfedit">Edit profile</button></section>`); return;}
@@ -3181,7 +3197,7 @@ function settingsSheet(){
     <div class="sec"><p class="label">Settings</p>
       <button class="choice sm" data-act="prefscreen" role="switch" aria-checked="${canWake&&prefs.screenOn}" ${canWake?"":"disabled"}><span class="grow"><b>Keep screen on during sessions</b><small>${canWake?"Your phone won't lock while you train, so the rest timer stays in view. Uses a little more battery.":"This phone or browser can't do this yet."}</small></span><span class="switch"></span></button></div>
     ${IS_LOCAL?`<div class="sec"><p class="label">Try it out (preview only)</p><button class="btn block" data-act="demo">Load demo data</button><p class="small muted">Fills in 3 weeks of made-up sessions so you can see Progress working.</p></div>`:""}
-    <p class="small muted center">Saved on this phone first, then to your account · v0.5 · <a href="privacy.html">Privacy</a></p>`,"settings");
+    <p class="small muted center">${auth?"Saved on this phone first, then to your account":"Saved on this phone only. Sign in to keep it safe"} · v0.5 · <a href="privacy.html">Privacy</a></p>`,"settings");
 }
 let pendingOk=null;
 function askConfirm(title,body,ok,fn,danger){
@@ -3380,6 +3396,13 @@ const ACT={
   cvnpremove:()=>askConfirm("Remove your next block?","You can plan it again any time before this block ends.","Yes, remove it",()=>{S.nextPlan=null; save(); keepY(render); toast("Next block removed");},true),
   cvcharts:()=>{cvCharts=!cvCharts; keepY(render);},
   cvtoggle:()=>{prefs.clear=!prefs.clear; try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));}catch(e){} cvI=null; cvLog=false; applyTheme(); render(); toast(prefs.clear?"Clear view is on: bigger text and buttons":"Standard size");},
+  guest:()=>{
+    if(!SY.owner||!hasLocal()){setGuest(true); render(); window.scrollTo(0,0); return;}
+    // the last signed-in person's training is still on this phone: don't show it to someone using it without an account
+    askConfirm("Start without an account?","The training on this phone belongs to the last account that signed in. It stays in that account: sign in with it to see it again.","Start fresh",()=>{
+      try{localStorage.setItem("pt_v05_aside",JSON.stringify(S));}catch(e){}
+      S=fresh(); Object.keys(EX).forEach(k=>{if(EX[k].custom) delete EX[k];}); stopRest();
+      ob={step:0,mode:"new",goal:null,days:null,exp:null,equip:null}; SY=syFresh(); sySave(); socReset(); save(); setGuest(true); render(); window.scrollTo(0,0);});},
   ok:()=>{const f=pendingOk; pendingOk=null; closeSheet(); f&&f();},
 };
 document.addEventListener("click",ev=>{
